@@ -1,5 +1,5 @@
-import type { BenchmarkModel, ComplexityLevel, TaskCategoryId } from "../types";
-import { absoluteCostScore } from "./cost-score";
+import type { BenchmarkModel, ComplexityLevel, TaskCategoryId } from '../types';
+import { absoluteCostScore } from './cost-score';
 
 export const CATEGORY_SCORE_WEIGHT = 0.7;
 export const COMPLEXITY_SCORE_WEIGHT = 0.3;
@@ -7,12 +7,12 @@ export const COMPLEXITY_SCORE_WEIGHT = 0.3;
 export const CATEGORY_ARENA_BLEND = 0.2;
 
 const SWE_KEYS = [
-  "swe_bench",
-  "swe-bench",
-  "swe_bench_verified",
-  "swe-bench verified",
-  "SWE-bench",
-  "SWE-Bench",
+  'swe_bench',
+  'swe-bench',
+  'swe_bench_verified',
+  'swe-bench verified',
+  'SWE-bench',
+  'SWE-Bench',
 ];
 
 export function evalValue(benchmark: BenchmarkModel, keys: string[]): number | null {
@@ -41,9 +41,9 @@ function coding(benchmark: BenchmarkModel): number {
 
 function agentic(benchmark: BenchmarkModel): number {
   const raw = evalValue(benchmark, [
-    "artificial_analysis_agentic_index",
-    "agentic",
-    "agentic_index",
+    'artificial_analysis_agentic_index',
+    'agentic',
+    'agentic_index',
   ]);
   return raw != null ? scaleEval(raw) : 0;
 }
@@ -54,12 +54,12 @@ function sweLike(benchmark: BenchmarkModel): number {
 }
 
 function writingEval(benchmark: BenchmarkModel): number {
-  const raw = evalValue(benchmark, ["gdpval", "writing", "gdpval-writing"]);
+  const raw = evalValue(benchmark, ['gdpval', 'writing', 'gdpval-writing']);
   return raw != null ? scaleEval(raw) : intel(benchmark);
 }
 
 function liveCode(benchmark: BenchmarkModel): number {
-  const raw = evalValue(benchmark, ["livecodebench", "LiveCodeBench"]);
+  const raw = evalValue(benchmark, ['livecodebench', 'LiveCodeBench']);
   if (raw != null) return scaleEval(raw);
   return coding(benchmark);
 }
@@ -78,30 +78,30 @@ export function rawCapabilityBlend(benchmark: BenchmarkModel): number {
 
 export function rawCategoryFit(benchmark: BenchmarkModel, categoryId: TaskCategoryId): number {
   switch (categoryId) {
-    case "quickCheap":
+    case 'quickCheap':
       return intel(benchmark);
-    case "analysisDoc": {
+    case 'analysisDoc': {
       const w = writingEval(benchmark);
       return (intel(benchmark) + w) / 2;
     }
-    case "development": {
+    case 'development': {
       const c = coding(benchmark);
       const lcb = liveCode(benchmark);
       if (c > 0 && lcb > 0) return c * 0.7 + lcb * 0.3;
       return c > 0 ? c : lcb;
     }
-    case "testingReview":
+    case 'testingReview':
       return (coding(benchmark) + intel(benchmark)) / 2;
-    case "debugging": {
+    case 'debugging': {
       const c = coding(benchmark);
       const i = intel(benchmark);
       const s = sweLike(benchmark);
       if (s > 0) return c * 0.4 + i * 0.35 + s * 0.25;
       return c * 0.55 + i * 0.45;
     }
-    case "architectureDesign":
+    case 'architectureDesign':
       return intel(benchmark) * 0.55 + coding(benchmark) * 0.45;
-    case "autonomousAgent": {
+    case 'autonomousAgent': {
       const a = agentic(benchmark);
       const c = coding(benchmark);
       const s = sweLike(benchmark);
@@ -142,8 +142,8 @@ export function blendCategoryPillar(capabilityFit: number, arenaNorm: number): n
   return (1 - w) * capNorm + w * arenaNorm;
 }
 
-type ContextWindow = "standard" | "medium" | "high";
-type ThinkingEffort = "off" | "low" | "medium" | "high";
+type ContextWindow = 'standard' | 'medium' | 'high';
+type ThinkingEffort = 'off' | 'low' | 'medium' | 'high';
 
 const COMPLEXITY_RANK: Record<ComplexityLevel, number> = {
   basic: 0,
@@ -153,53 +153,53 @@ const COMPLEXITY_RANK: Record<ComplexityLevel, number> = {
 };
 
 function bumpContext(tier: ContextWindow): ContextWindow {
-  if (tier === "standard") return "medium";
-  if (tier === "medium") return "high";
-  return "high";
+  if (tier === 'standard') return 'medium';
+  if (tier === 'medium') return 'high';
+  return 'high';
 }
 
 function bumpThinking(effort: ThinkingEffort): ThinkingEffort {
-  if (effort === "off") return "low";
-  if (effort === "low") return "medium";
-  if (effort === "medium") return "high";
-  return "high";
+  if (effort === 'off') return 'low';
+  if (effort === 'low') return 'medium';
+  if (effort === 'medium') return 'high';
+  return 'high';
 }
 
 export function resolveCategoryDefaults(
   categoryId: TaskCategoryId,
-  complexity: ComplexityLevel
+  complexity: ComplexityLevel,
 ): { contextWindow: ContextWindow; thinkingEffort: ThinkingEffort } {
-  let contextWindow: ContextWindow = "medium";
-  let thinkingEffort: ThinkingEffort = "medium";
+  let contextWindow: ContextWindow = 'medium';
+  let thinkingEffort: ThinkingEffort = 'medium';
 
   switch (categoryId) {
-    case "quickCheap":
-      contextWindow = "standard";
-      thinkingEffort = "low";
+    case 'quickCheap':
+      contextWindow = 'standard';
+      thinkingEffort = 'low';
       break;
-    case "analysisDoc":
-      contextWindow = "high";
-      thinkingEffort = "medium";
+    case 'analysisDoc':
+      contextWindow = 'high';
+      thinkingEffort = 'medium';
       break;
-    case "development":
-      contextWindow = "standard";
-      thinkingEffort = "medium";
+    case 'development':
+      contextWindow = 'standard';
+      thinkingEffort = 'medium';
       break;
-    case "testingReview":
-      contextWindow = "medium";
-      thinkingEffort = "medium";
+    case 'testingReview':
+      contextWindow = 'medium';
+      thinkingEffort = 'medium';
       break;
-    case "debugging":
-      contextWindow = "medium";
-      thinkingEffort = "medium";
+    case 'debugging':
+      contextWindow = 'medium';
+      thinkingEffort = 'medium';
       break;
-    case "architectureDesign":
-      contextWindow = "high";
-      thinkingEffort = "high";
+    case 'architectureDesign':
+      contextWindow = 'high';
+      thinkingEffort = 'high';
       break;
-    case "autonomousAgent":
-      contextWindow = "high";
-      thinkingEffort = "high";
+    case 'autonomousAgent':
+      contextWindow = 'high';
+      thinkingEffort = 'high';
       break;
     default:
       break;
@@ -209,9 +209,9 @@ export function resolveCategoryDefaults(
   if (cx >= 2) {
     contextWindow = bumpContext(contextWindow);
     thinkingEffort = bumpThinking(thinkingEffort);
-  } else if (cx === 0 && categoryId !== "architectureDesign" && categoryId !== "autonomousAgent") {
-    if (thinkingEffort === "high") thinkingEffort = "medium";
-    if (thinkingEffort === "medium" && categoryId === "quickCheap") thinkingEffort = "low";
+  } else if (cx === 0 && categoryId !== 'architectureDesign' && categoryId !== 'autonomousAgent') {
+    if (thinkingEffort === 'high') thinkingEffort = 'medium';
+    if (thinkingEffort === 'medium' && categoryId === 'quickCheap') thinkingEffort = 'low';
   }
 
   return { contextWindow, thinkingEffort };

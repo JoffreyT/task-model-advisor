@@ -1,17 +1,17 @@
 export function normalizeModelKey(s: string): string {
   let result = s.toLowerCase();
-  result = result.replace(/[\s/:,]+/g, "-");
-  result = result.replace(/_/g, "-").replace(/\./g, "-");
-  result = result.replace(/\([^)]*\)/g, "");
-  result = result.replace(/enterprise/gi, "").replace(/entreprise/gi, "");
-  result = result.replace(/-20\d{2}-\d{2}-\d{2}/g, "");
-  result = result.replace(/-+/g, "-");
-  result = result.replace(/^-|-$/g, "");
+  result = result.replace(/[\s/:,]+/g, '-');
+  result = result.replace(/_/g, '-').replace(/\./g, '-');
+  result = result.replace(/\([^)]*\)/g, '');
+  result = result.replace(/enterprise/gi, '').replace(/entreprise/gi, '');
+  result = result.replace(/-20\d{2}-\d{2}-\d{2}/g, '');
+  result = result.replace(/-+/g, '-');
+  result = result.replace(/^-|-$/g, '');
   return result.trim();
 }
 
 function tokensFromKey(s: string): Set<string> {
-  return new Set(normalizeModelKey(s).split("-").filter(Boolean));
+  return new Set(normalizeModelKey(s).split('-').filter(Boolean));
 }
 
 export function similarity(a: string, b: string): number {

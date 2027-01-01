@@ -66,41 +66,41 @@
 Create `src/__tests__/i18n.test.ts`:
 
 ```ts
-import { describe, expect, it } from "vitest";
-import { en } from "../i18n/en";
-import { fr } from "../i18n/fr";
-import { messagesFor } from "../i18n";
+import { describe, expect, it } from 'vitest';
+import { en } from '../i18n/en';
+import { fr } from '../i18n/fr';
+import { messagesFor } from '../i18n';
 
-function leafKeys(value: unknown, prefix = ""): string[] {
-  if (typeof value === "function" || value === null || typeof value !== "object") {
+function leafKeys(value: unknown, prefix = ''): string[] {
+  if (typeof value === 'function' || value === null || typeof value !== 'object') {
     return [prefix];
   }
   return Object.entries(value).flatMap(([key, child]) =>
-    leafKeys(child, prefix ? `${prefix}.${key}` : key)
+    leafKeys(child, prefix ? `${prefix}.${key}` : key),
   );
 }
 
-describe("messages", () => {
-  it("gives en and fr the same keys", () => {
+describe('messages', () => {
+  it('gives en and fr the same keys', () => {
     expect(leafKeys(fr).sort()).toEqual(leafKeys(en).sort());
   });
 
-  it("defaults to English", () => {
+  it('defaults to English', () => {
     expect(messagesFor(undefined)).toBe(en);
-    expect(messagesFor("nope")).toBe(en);
-    expect(messagesFor("fr")).toBe(fr);
+    expect(messagesFor('nope')).toBe(en);
+    expect(messagesFor('fr')).toBe(fr);
   });
 
-  it("exposes the approved task and weak strings", () => {
-    expect(en.task.presets.spec).toBe("Write a spec");
-    expect(fr.task.presets.spec).toBe("Écrire une spec");
-    expect(en.recommendations.sentence.weak).toBe("No reliable benchmark.");
-    expect(fr.recommendations.sentence.weak).toBe("Sans benchmark fiable.");
-    expect(en.notifications.copySuccess("Composer 2.5", "~$1.50/1M")).toBe(
-      'Task Model Advisor: config copied for "Composer 2.5" (~$1.50/1M).'
+  it('exposes the approved task and weak strings', () => {
+    expect(en.task.presets.spec).toBe('Write a spec');
+    expect(fr.task.presets.spec).toBe('Écrire une spec');
+    expect(en.recommendations.sentence.weak).toBe('No reliable benchmark.');
+    expect(fr.recommendations.sentence.weak).toBe('Sans benchmark fiable.');
+    expect(en.notifications.copySuccess('Composer 2.5', '~$1.50/1M')).toBe(
+      'Task Model Advisor: config copied for "Composer 2.5" (~$1.50/1M).',
     );
-    expect(fr.notifications.copySuccess("Composer 2.5", "~$1.50/1M")).toBe(
-      'Task Model Advisor: config copiée pour "Composer 2.5" (~$1.50/1M).'
+    expect(fr.notifications.copySuccess('Composer 2.5', '~$1.50/1M')).toBe(
+      'Task Model Advisor: config copiée pour "Composer 2.5" (~$1.50/1M).',
     );
   });
 });
@@ -117,13 +117,13 @@ Expected: FAIL, cannot find `src/i18n/en`.
 Create `src/i18n/types.ts`:
 
 ```ts
-import type { TaskProfileId } from "../types";
+import type { TaskProfileId } from '../types';
 
-export type ContextTier = "standard" | "medium" | "high";
-export type ThinkingTier = "off" | "low" | "medium" | "high";
+export type ContextTier = 'standard' | 'medium' | 'high';
+export type ThinkingTier = 'off' | 'low' | 'medium' | 'high';
 
 export interface CursorSuccessInput {
-  kind: "new-agent" | "composer";
+  kind: 'new-agent' | 'composer';
   name: string;
   price: string;
   thinking: string;
@@ -229,14 +229,14 @@ Create `src/i18n/fr.ts` with the same shape:
 Create `src/i18n/index.ts`:
 
 ```ts
-import { en } from "./en";
-import { fr } from "./fr";
-import type { Messages } from "./types";
+import { en } from './en';
+import { fr } from './fr';
+import type { Messages } from './types';
 
-export type { CursorSuccessInput, Messages } from "./types";
+export type { CursorSuccessInput, Messages } from './types';
 
 export function messagesFor(language: string | undefined): Messages {
-  return language === "fr" ? fr : en;
+  return language === 'fr' ? fr : en;
 }
 ```
 
@@ -269,11 +269,11 @@ Expected: PASS
 Add to `src/__tests__/config.test.ts` inside `describe("resolveConfig")`:
 
 ```ts
-it("defaults language to en and accepts only fr", () => {
-  expect(resolveConfig({}).language).toBe("en");
-  expect(resolveConfig({ language: "fr" }).language).toBe("fr");
-  expect(resolveConfig({ language: "de" }).language).toBe("en");
-  expect(resolveConfig({ language: "" }).language).toBe("en");
+it('defaults language to en and accepts only fr', () => {
+  expect(resolveConfig({}).language).toBe('en');
+  expect(resolveConfig({ language: 'fr' }).language).toBe('fr');
+  expect(resolveConfig({ language: 'de' }).language).toBe('en');
+  expect(resolveConfig({ language: '' }).language).toBe('en');
 });
 ```
 
@@ -370,11 +370,11 @@ Expected: FAIL, `formatRecommendationDescription` is not exported.
 Keep `formatScoreBreakdown`. Add this to `src/ui/format-recommendation.ts`:
 
 ```ts
-import { RANKING_WEIGHTS } from "../constants";
-import type { Messages } from "../i18n/types";
-import type { RankingWeights, Recommendation } from "../types";
+import { RANKING_WEIGHTS } from '../constants';
+import type { Messages } from '../i18n/types';
+import type { RankingWeights, Recommendation } from '../types';
 
-type FactorId = "taskFit" | "arena" | "cost";
+type FactorId = 'taskFit' | 'arena' | 'cost';
 
 function capitalize(text: string): string {
   if (!text) return text;
@@ -383,9 +383,9 @@ function capitalize(text: string): string {
 
 function topFactors(rec: Recommendation, weights: RankingWeights): FactorId[] {
   const factors: Array<{ id: FactorId; contribution: number; order: number }> = [
-    { id: "taskFit", contribution: weights.taskFit * rec.breakdown.taskFit, order: 0 },
-    { id: "arena", contribution: weights.arena * rec.breakdown.arena, order: 1 },
-    { id: "cost", contribution: weights.cost * rec.breakdown.cost, order: 2 },
+    { id: 'taskFit', contribution: weights.taskFit * rec.breakdown.taskFit, order: 0 },
+    { id: 'arena', contribution: weights.arena * rec.breakdown.arena, order: 1 },
+    { id: 'cost', contribution: weights.cost * rec.breakdown.cost, order: 2 },
   ];
   return factors
     .filter((factor) => factor.contribution > 0)
@@ -402,25 +402,25 @@ function knownPrice(rec: Recommendation): number | undefined {
 
 function priceRole(
   rec: Recommendation,
-  visible: Recommendation[]
-): "cheapest" | "priciest" | "neither" {
+  visible: Recommendation[],
+): 'cheapest' | 'priciest' | 'neither' {
   const price = knownPrice(rec);
-  if (price === undefined) return "neither";
+  if (price === undefined) return 'neither';
   const prices = visible.map(knownPrice).filter((value): value is number => value !== undefined);
-  if (prices.length < 2) return "neither";
+  if (prices.length < 2) return 'neither';
   const cheapest = Math.min(...prices);
   const priciest = Math.max(...prices);
   if (price === cheapest && prices.filter((value) => value === cheapest).length === 1) {
-    return "cheapest";
+    return 'cheapest';
   }
   if (price === priciest && prices.filter((value) => value === priciest).length === 1) {
-    return "priciest";
+    return 'priciest';
   }
-  return "neither";
+  return 'neither';
 }
 
 function isBestFit(rec: Recommendation, visible: Recommendation[]): boolean {
-  const peers = visible.filter((row) => !row.badges.includes("weak"));
+  const peers = visible.filter((row) => !row.badges.includes('weak'));
   return peers.every((row) => row === rec || rec.breakdown.taskFit > row.breakdown.taskFit);
 }
 
@@ -434,39 +434,39 @@ export function formatRecommendationDescription(rec: Recommendation, messages: M
 export function formatRecommendationDetail(
   rec: Recommendation,
   visible: Recommendation[],
-  messages: Messages
+  messages: Messages,
 ): string {
   const sentence = messages.recommendations.sentence;
-  if (rec.badges.includes("weak")) return sentence.weak;
+  if (rec.badges.includes('weak')) return sentence.weak;
 
   const factors = topFactors(rec, RANKING_WEIGHTS);
   const clauses: string[] = [];
-  if (factors.includes("taskFit")) {
+  if (factors.includes('taskFit')) {
     if (isBestFit(rec, visible)) clauses.push(sentence.bestFit);
     else if (rec.breakdown.taskFit >= 0.5) clauses.push(sentence.strongFit);
     else clauses.push(sentence.weakerFit);
   }
-  if (factors.includes("arena")) clauses.push(sentence.comparisons);
+  if (factors.includes('arena')) clauses.push(sentence.comparisons);
 
-  let body = "";
+  let body = '';
   if (clauses.length === 2) body = `${clauses[0]}${sentence.fitComparisonsJoiner}${clauses[1]}`;
-  else if (clauses.length === 1) body = clauses[0] ?? "";
+  else if (clauses.length === 1) body = clauses[0] ?? '';
 
   const role = priceRole(rec, visible);
-  if (role === "cheapest") {
+  if (role === 'cheapest') {
     const lead = `${capitalize(sentence.cheapest)}.`;
     if (!body) return lead;
     return `${lead} ${capitalize(body)}.`;
   }
 
-  if (factors.includes("cost") && role !== "priciest") {
+  if (factors.includes('cost') && role !== 'priciest') {
     body = body ? `${body}, ${sentence.reasonablePrice}` : sentence.reasonablePrice;
   }
 
-  if (!body && role !== "priciest") return sentence.limitedData;
+  if (!body && role !== 'priciest') return sentence.limitedData;
 
-  let detail = body ? `${capitalize(body)}.` : "";
-  if (role === "priciest") {
+  let detail = body ? `${capitalize(body)}.` : '';
+  if (role === 'priciest') {
     const tail = `${capitalize(sentence.pricier)}.`;
     detail = detail ? `${detail} ${tail}` : tail;
   }
@@ -510,11 +510,11 @@ In `src/__tests__/classify-other.test.ts`, delete the two `label` expectations. 
 
 ```ts
 export const TASK_PRESETS: Array<{ id: TaskProfileId }> = [
-  { id: "spec" },
-  { id: "userStory" },
-  { id: "testScenario" },
-  { id: "pythonScript" },
-  { id: "other" },
+  { id: 'spec' },
+  { id: 'userStory' },
+  { id: 'testScenario' },
+  { id: 'pythonScript' },
+  { id: 'other' },
 ];
 ```
 

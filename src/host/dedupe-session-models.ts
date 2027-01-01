@@ -1,4 +1,4 @@
-import type { SessionModel } from "../types";
+import type { SessionModel } from '../types';
 
 function dedupeKey(model: SessionModel): string | null {
   const name = model.name.trim().toLowerCase();

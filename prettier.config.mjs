@@ -1,8 +1,8 @@
 /** @type {import("prettier").Config} */
 const config = {
   semi: true,
-  singleQuote: false,
-  trailingComma: "es5",
+  singleQuote: true,
+  trailingComma: 'all',
   printWidth: 100,
   tabWidth: 2,
 };

@@ -1,10 +1,10 @@
-import type { ComplexityLevel, TaskCategoryId } from "../types";
+import type { ComplexityLevel, TaskCategoryId } from '../types';
 
-export type ContextTier = "standard" | "medium" | "high";
-export type ThinkingTier = "off" | "low" | "medium" | "high";
+export type ContextTier = 'standard' | 'medium' | 'high';
+export type ThinkingTier = 'off' | 'low' | 'medium' | 'high';
 
 export interface CursorSuccessInput {
-  kind: "new-agent" | "composer";
+  kind: 'new-agent' | 'composer';
   name: string;
   price: string;
   thinking: string;

@@ -6,10 +6,10 @@ export interface SettingInspection {
 }
 
 export const SETTING_KEYS = [
-  "artificialAnalysis.apiKey",
-  "cursor.apiKey",
-  "language",
-  "recommendationCount",
+  'artificialAnalysis.apiKey',
+  'cursor.apiKey',
+  'language',
+  'recommendationCount',
 ] as const;
 
 export function shouldSeedSetting(inspected: SettingInspection | undefined): boolean {
@@ -31,7 +31,7 @@ export interface SettingsSection {
 
 export async function seedUnsetUserSettings(
   section: SettingsSection,
-  target: number
+  target: number,
 ): Promise<void> {
   for (const key of SETTING_KEYS) {
     try {

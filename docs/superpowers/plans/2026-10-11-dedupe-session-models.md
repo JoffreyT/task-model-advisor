@@ -46,105 +46,105 @@
 Create `src/__tests__/dedupe-session-models.test.ts`:
 
 ```typescript
-import { describe, expect, it } from "vitest";
-import { dedupeSessionModels } from "../host/dedupe-session-models";
-import type { SessionModel } from "../types";
+import { describe, expect, it } from 'vitest';
+import { dedupeSessionModels } from '../host/dedupe-session-models';
+import type { SessionModel } from '../types';
 
 function model(partial: SessionModel): SessionModel {
   return partial;
 }
 
-describe("dedupeSessionModels", () => {
-  it("keeps the slug id when the same display name has a spaced id", () => {
+describe('dedupeSessionModels', () => {
+  it('keeps the slug id when the same display name has a spaced id', () => {
     const models = dedupeSessionModels([
       model({
-        id: "Claude Sonnet 4.5",
-        name: "Claude Sonnet 4.5",
-        family: "display",
-        vendor: "a",
+        id: 'Claude Sonnet 4.5',
+        name: 'Claude Sonnet 4.5',
+        family: 'display',
+        vendor: 'a',
       }),
-      model({ id: "other", name: "Other", vendor: "b" }),
+      model({ id: 'other', name: 'Other', vendor: 'b' }),
       model({
-        id: "claude-4.5-sonnet",
-        name: "Claude Sonnet 4.5",
-        family: "slug",
-        vendor: "cursor",
+        id: 'claude-4.5-sonnet',
+        name: 'Claude Sonnet 4.5',
+        family: 'slug',
+        vendor: 'cursor',
       }),
     ]);
 
     expect(models).toEqual([
       {
-        id: "claude-4.5-sonnet",
-        name: "Claude Sonnet 4.5",
-        family: "slug",
-        vendor: "cursor",
+        id: 'claude-4.5-sonnet',
+        name: 'Claude Sonnet 4.5',
+        family: 'slug',
+        vendor: 'cursor',
       },
-      { id: "other", name: "Other", vendor: "b" },
+      { id: 'other', name: 'Other', vendor: 'b' },
     ]);
   });
 
-  it("keeps the earliest slug when several ids have no whitespace", () => {
+  it('keeps the earliest slug when several ids have no whitespace', () => {
     const models = dedupeSessionModels([
-      model({ id: "claude-4.5-sonnet", name: "Claude Sonnet 4.5", vendor: "first" }),
-      model({ id: "anthropic/claude-4.5-sonnet", name: "Claude Sonnet 4.5", vendor: "second" }),
+      model({ id: 'claude-4.5-sonnet', name: 'Claude Sonnet 4.5', vendor: 'first' }),
+      model({ id: 'anthropic/claude-4.5-sonnet', name: 'Claude Sonnet 4.5', vendor: 'second' }),
     ]);
 
     expect(models).toEqual([
-      { id: "claude-4.5-sonnet", name: "Claude Sonnet 4.5", vendor: "first" },
+      { id: 'claude-4.5-sonnet', name: 'Claude Sonnet 4.5', vendor: 'first' },
     ]);
   });
 
-  it("keeps the earliest entry when every id contains whitespace", () => {
+  it('keeps the earliest entry when every id contains whitespace', () => {
     const models = dedupeSessionModels([
-      model({ id: "Display One", name: "Claude Sonnet 4.5", vendor: "first" }),
-      model({ id: "Display Two", name: "claude sonnet 4.5", vendor: "second" }),
+      model({ id: 'Display One', name: 'Claude Sonnet 4.5', vendor: 'first' }),
+      model({ id: 'Display Two', name: 'claude sonnet 4.5', vendor: 'second' }),
     ]);
 
-    expect(models).toEqual([{ id: "Display One", name: "Claude Sonnet 4.5", vendor: "first" }]);
+    expect(models).toEqual([{ id: 'Display One', name: 'Claude Sonnet 4.5', vendor: 'first' }]);
   });
 
-  it("leaves variants with different display names separate", () => {
+  it('leaves variants with different display names separate', () => {
     const models = dedupeSessionModels([
-      model({ id: "grok-4.7", name: "Grok 4.7" }),
-      model({ id: "grok-4.7-high-fast", name: "Grok 4.7 High Fast" }),
+      model({ id: 'grok-4.7', name: 'Grok 4.7' }),
+      model({ id: 'grok-4.7-high-fast', name: 'Grok 4.7 High Fast' }),
     ]);
 
-    expect(models.map((m) => m.name)).toEqual(["Grok 4.7", "Grok 4.7 High Fast"]);
+    expect(models.map((m) => m.name)).toEqual(['Grok 4.7', 'Grok 4.7 High Fast']);
   });
 
-  it("treats internal double spaces as a different name", () => {
+  it('treats internal double spaces as a different name', () => {
     const models = dedupeSessionModels([
-      model({ id: "a", name: "Claude  Sonnet" }),
-      model({ id: "b", name: "Claude Sonnet" }),
+      model({ id: 'a', name: 'Claude  Sonnet' }),
+      model({ id: 'b', name: 'Claude Sonnet' }),
     ]);
 
-    expect(models.map((m) => m.id)).toEqual(["a", "b"]);
+    expect(models.map((m) => m.id)).toEqual(['a', 'b']);
   });
 
-  it("keys a blank name by id and drops an entry with no name and no id", () => {
+  it('keys a blank name by id and drops an entry with no name and no id', () => {
     const models = dedupeSessionModels([
-      model({ id: "alpha-id", name: "   " }),
-      model({ id: "beta-id", name: "" }),
-      model({ id: "   ", name: "  " }),
+      model({ id: 'alpha-id', name: '   ' }),
+      model({ id: 'beta-id', name: '' }),
+      model({ id: '   ', name: '  ' }),
     ]);
 
     expect(models).toEqual([
-      { id: "alpha-id", name: "   " },
-      { id: "beta-id", name: "" },
+      { id: 'alpha-id', name: '   ' },
+      { id: 'beta-id', name: '' },
     ]);
   });
 
-  it("preserves the relative order of distinct names", () => {
+  it('preserves the relative order of distinct names', () => {
     const models = dedupeSessionModels([
-      model({ id: "b", name: "Beta" }),
-      model({ id: "a", name: "Alpha" }),
-      model({ id: "c", name: "Gamma" }),
+      model({ id: 'b', name: 'Beta' }),
+      model({ id: 'a', name: 'Alpha' }),
+      model({ id: 'c', name: 'Gamma' }),
     ]);
 
-    expect(models.map((m) => m.name)).toEqual(["Beta", "Alpha", "Gamma"]);
+    expect(models.map((m) => m.name)).toEqual(['Beta', 'Alpha', 'Gamma']);
   });
 
-  it("returns an empty list unchanged", () => {
+  it('returns an empty list unchanged', () => {
     expect(dedupeSessionModels([])).toEqual([]);
   });
 });
@@ -161,7 +161,7 @@ Expected: FAIL because `../host/dedupe-session-models` cannot be resolved.
 Create `src/host/dedupe-session-models.ts`:
 
 ```typescript
-import type { SessionModel } from "../types";
+import type { SessionModel } from '../types';
 
 function dedupeKey(model: SessionModel): string | null {
   const name = model.name.trim().toLowerCase();
@@ -224,31 +224,31 @@ Expected: PASS
 Create `src/__tests__/model-discovery.test.ts`:
 
 ```typescript
-import { describe, expect, it, vi } from "vitest";
+import { describe, expect, it, vi } from 'vitest';
 
-vi.mock("vscode", () => ({
+vi.mock('vscode', () => ({
   lm: { selectChatModels: vi.fn() },
-  env: { appName: "Cursor" },
+  env: { appName: 'Cursor' },
 }));
 
-import * as vscode from "vscode";
-import { discoverSessionModels } from "../host/model-discovery";
+import * as vscode from 'vscode';
+import { discoverSessionModels } from '../host/model-discovery';
 
-describe("discoverSessionModels", () => {
-  it("dedupes vscode.lm models that share a display name", async () => {
+describe('discoverSessionModels', () => {
+  it('dedupes vscode.lm models that share a display name', async () => {
     vi.mocked(vscode.lm.selectChatModels).mockResolvedValue([
-      { id: "Claude Sonnet 4.5", name: "Claude Sonnet 4.5", vendor: "a", family: "display" },
-      { id: "claude-4.5-sonnet", name: "Claude Sonnet 4.5", vendor: "cursor", family: "slug" },
+      { id: 'Claude Sonnet 4.5', name: 'Claude Sonnet 4.5', vendor: 'a', family: 'display' },
+      { id: 'claude-4.5-sonnet', name: 'Claude Sonnet 4.5', vendor: 'cursor', family: 'slug' },
     ] as Awaited<ReturnType<typeof vscode.lm.selectChatModels>>);
 
     const result = await discoverSessionModels();
 
     expect(result.models).toEqual([
       {
-        id: "claude-4.5-sonnet",
-        name: "Claude Sonnet 4.5",
-        vendor: "cursor",
-        family: "slug",
+        id: 'claude-4.5-sonnet',
+        name: 'Claude Sonnet 4.5',
+        vendor: 'cursor',
+        family: 'slug',
       },
     ]);
     expect(result.warnings).toEqual([]);
@@ -269,7 +269,7 @@ Expected: FAIL because both models are returned (`result.models` has length 2).
 In `src/host/model-discovery.ts`, add the import:
 
 ```typescript
-import { dedupeSessionModels } from "./dedupe-session-models";
+import { dedupeSessionModels } from './dedupe-session-models';
 ```
 
 Replace the `vscode.lm` return:
@@ -282,7 +282,7 @@ return {
       name: m.name,
       family: m.family,
       vendor: m.vendor,
-    }))
+    })),
   ),
   warnings,
 };

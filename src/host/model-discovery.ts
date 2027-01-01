@@ -1,7 +1,8 @@
-import * as vscode from "vscode";
-import type { SessionModel } from "../types";
-import { discoverCursorSessionModels } from "./cursor-model-discovery";
-import { dedupeSessionModels } from "./dedupe-session-models";
+import * as vscode from 'vscode';
+
+import type { SessionModel } from '../types';
+import { discoverCursorSessionModels } from './cursor-model-discovery';
+import { dedupeSessionModels } from './dedupe-session-models';
 
 export async function discoverSessionModels(opts?: {
   cursorApiKey?: string;
@@ -19,18 +20,18 @@ export async function discoverSessionModels(opts?: {
             name: m.name,
             family: m.family,
             vendor: m.vendor,
-          }))
+          })),
         ),
         warnings,
       };
     }
   } catch (err) {
-    const message = err instanceof Error ? err.message : "vscode.lm failed";
+    const message = err instanceof Error ? err.message : 'vscode.lm failed';
     warnings.push(`vscode.lm.selectChatModels failed: ${message}`);
   }
 
   const appName = vscode.env.appName.toLowerCase();
-  const looksLikeCursor = appName.includes("cursor");
+  const looksLikeCursor = appName.includes('cursor');
 
   if (looksLikeCursor || opts?.cursorApiKey?.trim()) {
     const cursor = await discoverCursorSessionModels({

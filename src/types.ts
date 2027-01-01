@@ -1,13 +1,13 @@
 export type TaskCategoryId =
-  | "quickCheap"
-  | "analysisDoc"
-  | "development"
-  | "testingReview"
-  | "debugging"
-  | "architectureDesign"
-  | "autonomousAgent";
+  | 'quickCheap'
+  | 'analysisDoc'
+  | 'development'
+  | 'testingReview'
+  | 'debugging'
+  | 'architectureDesign'
+  | 'autonomousAgent';
 
-export type ComplexityLevel = "basic" | "intermediate" | "advanced" | "expert";
+export type ComplexityLevel = 'basic' | 'intermediate' | 'advanced' | 'expert';
 
 export interface SessionModel {
   id: string;
@@ -33,7 +33,7 @@ export interface ArenaEntry {
   score: number | null;
 }
 
-export type MatchQuality = "matched" | "weak" | "enterprise";
+export type MatchQuality = 'matched' | 'weak' | 'enterprise';
 
 export interface Recommendation {
   sessionModel: SessionModel;
@@ -44,19 +44,19 @@ export interface Recommendation {
     arena: number;
     cost: number;
   };
-  contextWindow: "standard" | "medium" | "high";
-  thinkingEffort: "off" | "low" | "medium" | "high";
+  contextWindow: 'standard' | 'medium' | 'high';
+  thinkingEffort: 'off' | 'low' | 'medium' | 'high';
   rationale: string;
-  badges: Array<"matched" | "weak" | "enterprise">;
+  badges: Array<'matched' | 'weak' | 'enterprise'>;
   /** Blended USD per 1M tokens from Artificial Analysis, when known. */
   blendedPricePer1M: number | null;
   /** Relative cost among scored session models. */
-  costTier: "low" | "medium" | "high" | "unknown";
+  costTier: 'low' | 'medium' | 'high' | 'unknown';
 }
 
-export type ArenaSource = "wulong-mirror";
+export type ArenaSource = 'wulong-mirror';
 
-export type ApplyStrategy = "auto-then-manual" | "clipboard-only";
+export type ApplyStrategy = 'auto-then-manual' | 'clipboard-only';
 
 export interface RankingWeights {
   taskFit: number;
@@ -78,7 +78,7 @@ export interface AdvisorConfig {
   reasoningModelPatterns: string[];
   /** Optional Cursor user/service API key for `agent --list-models` / GET /v1/models. */
   cursor: { apiKey: string };
-  language: "en" | "fr";
+  language: 'en' | 'fr';
   /** How many recommendations to show. Integer from 3 to 5. */
   recommendationCount: number;
 }

@@ -1,8 +1,8 @@
-import { CATEGORY_SCORE_WEIGHT, COMPLEXITY_SCORE_WEIGHT } from "../ranking/category-fit";
-import type { Messages } from "../i18n/types";
-import type { Recommendation } from "../types";
+import type { Messages } from '../i18n/types';
+import { CATEGORY_SCORE_WEIGHT, COMPLEXITY_SCORE_WEIGHT } from '../ranking/category-fit';
+import type { Recommendation } from '../types';
 
-type FactorId = "categoryFit" | "complexityFit" | "arena" | "cost";
+type FactorId = 'categoryFit' | 'complexityFit' | 'arena' | 'cost';
 
 function capitalize(text: string): string {
   if (!text) return text;
@@ -12,17 +12,17 @@ function capitalize(text: string): string {
 function topFactors(rec: Recommendation): FactorId[] {
   const factors: Array<{ id: FactorId; contribution: number; order: number }> = [
     {
-      id: "categoryFit",
+      id: 'categoryFit',
       contribution: CATEGORY_SCORE_WEIGHT * rec.breakdown.categoryFit,
       order: 0,
     },
     {
-      id: "complexityFit",
+      id: 'complexityFit',
       contribution: COMPLEXITY_SCORE_WEIGHT * rec.breakdown.complexityFit,
       order: 1,
     },
-    { id: "arena", contribution: 0.25 * rec.breakdown.arena, order: 2 },
-    { id: "cost", contribution: 0.3 * rec.breakdown.cost, order: 3 },
+    { id: 'arena', contribution: 0.25 * rec.breakdown.arena, order: 2 },
+    { id: 'cost', contribution: 0.3 * rec.breakdown.cost, order: 3 },
   ];
   return factors
     .filter((factor) => factor.contribution > 0)
@@ -39,25 +39,25 @@ function knownPrice(rec: Recommendation): number | undefined {
 
 function priceRole(
   rec: Recommendation,
-  visible: Recommendation[]
-): "cheapest" | "priciest" | "neither" {
+  visible: Recommendation[],
+): 'cheapest' | 'priciest' | 'neither' {
   const price = knownPrice(rec);
-  if (price === undefined) return "neither";
+  if (price === undefined) return 'neither';
   const prices = visible.map(knownPrice).filter((value): value is number => value !== undefined);
-  if (prices.length < 2) return "neither";
+  if (prices.length < 2) return 'neither';
   const cheapest = Math.min(...prices);
   const priciest = Math.max(...prices);
   if (price === cheapest && prices.filter((value) => value === cheapest).length === 1) {
-    return "cheapest";
+    return 'cheapest';
   }
   if (price === priciest && prices.filter((value) => value === priciest).length === 1) {
-    return "priciest";
+    return 'priciest';
   }
-  return "neither";
+  return 'neither';
 }
 
 function isBestFit(rec: Recommendation, visible: Recommendation[]): boolean {
-  const peers = visible.filter((row) => !row.badges.includes("weak"));
+  const peers = visible.filter((row) => !row.badges.includes('weak'));
   return peers.every((row) => row === rec || rec.breakdown.categoryFit > row.breakdown.categoryFit);
 }
 
@@ -77,41 +77,41 @@ export function formatRecommendationDescription(rec: Recommendation, messages: M
 export function formatRecommendationDetail(
   rec: Recommendation,
   visible: Recommendation[],
-  messages: Messages
+  messages: Messages,
 ): string {
   const sentence = messages.recommendations.sentence;
-  if (rec.badges.includes("weak")) return sentence.weak;
+  if (rec.badges.includes('weak')) return sentence.weak;
 
   const factors = topFactors(rec);
   const clauses: string[] = [];
-  if (factors.includes("categoryFit") || factors.includes("complexityFit")) {
+  if (factors.includes('categoryFit') || factors.includes('complexityFit')) {
     if (isBestFit(rec, visible)) clauses.push(sentence.bestFit);
     else if (rec.breakdown.categoryFit >= 0.5) clauses.push(sentence.strongFit);
     else clauses.push(sentence.weakerFit);
   }
-  if (factors.includes("arena") || rec.breakdown.arena >= 0.5) {
+  if (factors.includes('arena') || rec.breakdown.arena >= 0.5) {
     clauses.push(sentence.comparisons);
   }
 
-  let body = "";
+  let body = '';
   if (clauses.length === 2) body = `${clauses[0]}${sentence.fitComparisonsJoiner}${clauses[1]}`;
-  else if (clauses.length === 1) body = clauses[0] ?? "";
+  else if (clauses.length === 1) body = clauses[0] ?? '';
 
   const role = priceRole(rec, visible);
-  if (role === "cheapest") {
+  if (role === 'cheapest') {
     const lead = `${capitalize(sentence.cheapest)}.`;
     if (!body) return lead;
     return `${lead} ${capitalize(body)}.`;
   }
 
-  if (role !== "priciest" && rec.breakdown.cost >= 0.35) {
+  if (role !== 'priciest' && rec.breakdown.cost >= 0.35) {
     body = body ? `${body}, ${sentence.reasonablePrice}` : sentence.reasonablePrice;
   }
 
-  if (!body && role !== "priciest") return sentence.limitedData;
+  if (!body && role !== 'priciest') return sentence.limitedData;
 
-  let detail = body ? `${capitalize(body)}.` : "";
-  if (role === "priciest") {
+  let detail = body ? `${capitalize(body)}.` : '';
+  if (role === 'priciest') {
     const tail = `${capitalize(sentence.pricier)}.`;
     detail = detail ? `${detail} ${tail}` : tail;
   }

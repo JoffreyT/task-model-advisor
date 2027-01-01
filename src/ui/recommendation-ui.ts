@@ -1,12 +1,13 @@
-import * as vscode from "vscode";
-import type { Messages } from "../i18n/types";
-import type { Recommendation } from "../types";
+import * as vscode from 'vscode';
+
+import type { Messages } from '../i18n/types';
+import type { Recommendation } from '../types';
 import {
   formatRecommendationDescription,
   formatRecommendationDetail,
-} from "./format-recommendation";
+} from './format-recommendation';
 
-export type RecommendationAction = "validate" | "copy" | "refresh";
+export type RecommendationAction = 'validate' | 'copy' | 'refresh';
 
 export type RecommendationChoice = {
   action: RecommendationAction;
@@ -23,7 +24,7 @@ function formatRecommendationItem(
   rec: Recommendation,
   index: number,
   recs: Recommendation[],
-  messages: Messages
+  messages: Messages,
 ): RecQuickPickItem {
   return {
     label: `$(sparkle) ${rec.sessionModel.name}`,
@@ -35,9 +36,9 @@ function formatRecommendationItem(
 
 function buildActions(messages: Messages): ActionQuickPickItem[] {
   return [
-    { label: `$(check) ${messages.actions.apply}`, actionId: "validate" },
-    { label: `$(copy) ${messages.actions.copy}`, actionId: "copy" },
-    { label: `$(refresh) ${messages.actions.refresh}`, actionId: "refresh" },
+    { label: `$(check) ${messages.actions.apply}`, actionId: 'validate' },
+    { label: `$(copy) ${messages.actions.copy}`, actionId: 'copy' },
+    { label: `$(refresh) ${messages.actions.refresh}`, actionId: 'refresh' },
   ];
 }
 
@@ -45,13 +46,13 @@ export async function showRecommendations(
   recs: Recommendation[],
   warnings: string[],
   taskLabel: string,
-  messages: Messages
+  messages: Messages,
 ): Promise<RecommendationChoice | undefined> {
   if (warnings.length > 0) {
     // Show first warning only to avoid flooding; rest still in logs via console.
     void vscode.window.showWarningMessage(warnings[0]!);
     if (warnings.length > 1) {
-      console.warn("[Task Model Advisor]", warnings.join(" | "));
+      console.warn('[Task Model Advisor]', warnings.join(' | '));
     }
   }
 
@@ -64,7 +65,7 @@ export async function showRecommendations(
       placeHolder: messages.recommendations.placeholder,
       matchOnDescription: true,
       matchOnDetail: true,
-    }
+    },
   );
   if (!selected) return undefined;
 

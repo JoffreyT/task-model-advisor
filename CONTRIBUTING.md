@@ -47,6 +47,7 @@ npm run package   # → task-model-advisor-<version>.vsix
 | `npm run lint:fix`     | ESLint with `--fix`                  |
 | `npm run format`       | Prettier write                       |
 | `npm run format:check` | Prettier check (no write)            |
+| `npm run validate`     | Lint `--fix`, format, compile, test  |
 | `npm run eval:ranking` | Synthetic ranking matrix (see below) |
 | `npm run package`      | `vsce package` → `.vsix`             |
 
