@@ -1,5 +1,5 @@
-import { expect, test } from "vitest";
+import { expect, test } from 'vitest';
 
-test("vitest smoke", () => {
+test('vitest smoke', () => {
   expect(true).toBe(true);
 });

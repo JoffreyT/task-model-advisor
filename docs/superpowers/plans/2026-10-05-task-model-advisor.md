@@ -199,12 +199,12 @@ task-model-advisor/
 ```
 
 ```ts
-import { defineConfig } from "vitest/config";
+import { defineConfig } from 'vitest/config';
 
 export default defineConfig({
   test: {
-    include: ["src/__tests__/**/*.test.ts"],
-    environment: "node",
+    include: ['src/__tests__/**/*.test.ts'],
+    environment: 'node',
   },
 });
 ```
@@ -212,12 +212,12 @@ export default defineConfig({
 - [ ] **Step 3: Stub `src/extension.ts`**
 
 ```ts
-import * as vscode from "vscode";
+import * as vscode from 'vscode';
 
 export function activate(context: vscode.ExtensionContext): void {
-  const disposable = vscode.commands.registerCommand("taskModelAdvisor.recommend", async () => {
+  const disposable = vscode.commands.registerCommand('taskModelAdvisor.recommend', async () => {
     vscode.window.showInformationMessage(
-      "Task Model Advisor: wiring incomplete — implement recommend command."
+      'Task Model Advisor: wiring incomplete — implement recommend command.',
     );
   });
   context.subscriptions.push(disposable);
@@ -265,11 +265,11 @@ Expected: compile OK; vitest “No test files found” or 0 tests until Task 2 �
 - [ ] **Step 1: Write failing test for `resolveConfig`**
 
 ```ts
-import { describe, it, expect } from "vitest";
-import { resolveConfig } from "../config";
+import { describe, it, expect } from 'vitest';
+import { resolveConfig } from '../config';
 
-describe("resolveConfig", () => {
-  it("applies defaults when raw is empty", () => {
+describe('resolveConfig', () => {
+  it('applies defaults when raw is empty', () => {
     const c = resolveConfig({});
     expect(c.enabled).toBe(true);
     expect(c.ranking.weights).toEqual({ taskFit: 0.5, arena: 0.3, cost: 0.2 });
@@ -277,7 +277,7 @@ describe("resolveConfig", () => {
     expect(c.matching.fuzzyThreshold).toBe(0.72);
   });
 
-  it("overrides nested weights", () => {
+  it('overrides nested weights', () => {
     const c = resolveConfig({
       ranking: { weights: { taskFit: 0.7, arena: 0.2, cost: 0.1 } },
     });
@@ -315,40 +315,40 @@ Implement types as listed in Interfaces. `resolveConfig` deep-merges known keys 
 - [ ] **Step 1: Write failing tests**
 
 ```ts
-import { describe, it, expect } from "vitest";
-import { classifyOther } from "../task/classify-other";
-import { TASK_PRESETS } from "../task/presets";
+import { describe, it, expect } from 'vitest';
+import { classifyOther } from '../task/classify-other';
+import { TASK_PRESETS } from '../task/presets';
 
-describe("TASK_PRESETS", () => {
-  it("has five entries ending with other", () => {
+describe('TASK_PRESETS', () => {
+  it('has five entries ending with other', () => {
     expect(TASK_PRESETS).toHaveLength(5);
     expect(TASK_PRESETS.map((p) => p.id)).toEqual([
-      "spec",
-      "userStory",
-      "testScenario",
-      "pythonScript",
-      "other",
+      'spec',
+      'userStory',
+      'testScenario',
+      'pythonScript',
+      'other',
     ]);
-    expect(TASK_PRESETS[0].label).toBe("Écrire une spec");
-    expect(TASK_PRESETS[3].label).toContain("Python");
+    expect(TASK_PRESETS[0].label).toBe('Écrire une spec');
+    expect(TASK_PRESETS[3].label).toContain('Python');
   });
 });
 
-describe("classifyOther", () => {
-  it("maps python automation keywords to pythonScript", () => {
-    expect(classifyOther("écrire un script python pour scraper")).toBe("pythonScript");
+describe('classifyOther', () => {
+  it('maps python automation keywords to pythonScript', () => {
+    expect(classifyOther('écrire un script python pour scraper')).toBe('pythonScript');
   });
-  it("maps user story keywords", () => {
-    expect(classifyOther("rédiger une user story Jira")).toBe("userStory");
+  it('maps user story keywords', () => {
+    expect(classifyOther('rédiger une user story Jira')).toBe('userStory');
   });
-  it("maps test scenario keywords", () => {
-    expect(classifyOther("scénario de test gherkin")).toBe("testScenario");
+  it('maps test scenario keywords', () => {
+    expect(classifyOther('scénario de test gherkin')).toBe('testScenario');
   });
-  it("maps spec keywords", () => {
-    expect(classifyOther("write a functional specification")).toBe("spec");
+  it('maps spec keywords', () => {
+    expect(classifyOther('write a functional specification')).toBe('spec');
   });
-  it("defaults to other when unclear", () => {
-    expect(classifyOther("bonjour")).toBe("other");
+  it('defaults to other when unclear', () => {
+    expect(classifyOther('bonjour')).toBe('other');
   });
 });
 ```
@@ -359,20 +359,20 @@ describe("classifyOther", () => {
 
 ```ts
 // classify-other.ts — sketch
-const RULES: Array<{ id: Exclude<TaskProfileId, "other">; patterns: RegExp[] }> = [
-  { id: "pythonScript", patterns: [/python/i, /script/i, /automatis/i, /automat/i] },
-  { id: "testScenario", patterns: [/sc[eé]nario/i, /gherkin/i, /cas de test/i, /test case/i] },
-  { id: "userStory", patterns: [/user story/i, /histoire utilisateur/i, /jira/i] },
-  { id: "spec", patterns: [/sp[eé]c/i, /specification/i, /cahier des charges/i] },
+const RULES: Array<{ id: Exclude<TaskProfileId, 'other'>; patterns: RegExp[] }> = [
+  { id: 'pythonScript', patterns: [/python/i, /script/i, /automatis/i, /automat/i] },
+  { id: 'testScenario', patterns: [/sc[eé]nario/i, /gherkin/i, /cas de test/i, /test case/i] },
+  { id: 'userStory', patterns: [/user story/i, /histoire utilisateur/i, /jira/i] },
+  { id: 'spec', patterns: [/sp[eé]c/i, /specification/i, /cahier des charges/i] },
 ];
 
 export function classifyOther(text: string): TaskProfileId {
   const t = text.trim();
-  if (!t) return "other";
+  if (!t) return 'other';
   for (const rule of RULES) {
     if (rule.patterns.some((p) => p.test(t))) return rule.id;
   }
-  return "other";
+  return 'other';
 }
 ```
 
@@ -401,20 +401,20 @@ Tune so overlapping cases pick first matching rule order (python before generic 
 - [ ] **Step 1: Write normalize tests**
 
 ```ts
-import { describe, it, expect } from "vitest";
-import { normalizeModelKey, similarity } from "../matching/normalize";
+import { describe, it, expect } from 'vitest';
+import { normalizeModelKey, similarity } from '../matching/normalize';
 
-describe("normalizeModelKey", () => {
-  it("lowercases and strips enterprise/date noise", () => {
-    expect(normalizeModelKey("GPT-4o (Entreprise)")).toContain("gpt");
-    expect(normalizeModelKey("gpt-4o-2024-08-06")).toBe(normalizeModelKey("gpt-4o"));
+describe('normalizeModelKey', () => {
+  it('lowercases and strips enterprise/date noise', () => {
+    expect(normalizeModelKey('GPT-4o (Entreprise)')).toContain('gpt');
+    expect(normalizeModelKey('gpt-4o-2024-08-06')).toBe(normalizeModelKey('gpt-4o'));
   });
 });
 
-describe("similarity", () => {
-  it("is high for near-identical strings", () => {
-    expect(similarity("gpt-4o", "gpt-4o")).toBe(1);
-    expect(similarity("claude-3-5-sonnet", "claude-3.5-sonnet")).toBeGreaterThan(0.7);
+describe('similarity', () => {
+  it('is high for near-identical strings', () => {
+    expect(similarity('gpt-4o', 'gpt-4o')).toBe(1);
+    expect(similarity('claude-3-5-sonnet', 'claude-3.5-sonnet')).toBeGreaterThan(0.7);
   });
 });
 ```
@@ -428,44 +428,44 @@ Use token Jaccard on `-` split tokens for `similarity`.
 - [ ] **Step 3: Write matcher tests (≥5 cases toward acceptance “20 fixtures”)**
 
 ```ts
-import { describe, it, expect } from "vitest";
-import { matchModels } from "../matching/model-matcher";
+import { describe, it, expect } from 'vitest';
+import { matchModels } from '../matching/model-matcher';
 
 const benches = [
-  { slug: "gpt-4o", name: "GPT-4o", evaluations: {} },
-  { slug: "gpt-4o-mini", name: "GPT-4o mini", evaluations: {} },
-  { slug: "claude-3-5-sonnet", name: "Claude 3.5 Sonnet", evaluations: {} },
+  { slug: 'gpt-4o', name: 'GPT-4o', evaluations: {} },
+  { slug: 'gpt-4o-mini', name: 'GPT-4o mini', evaluations: {} },
+  { slug: 'claude-3-5-sonnet', name: 'Claude 3.5 Sonnet', evaluations: {} },
 ];
 
-describe("matchModels", () => {
-  it("matches via alias", () => {
-    const session = [{ id: "copilot-gpt-4o-mini-enterprise", name: "GPT-4o mini entreprise" }];
+describe('matchModels', () => {
+  it('matches via alias', () => {
+    const session = [{ id: 'copilot-gpt-4o-mini-enterprise', name: 'GPT-4o mini entreprise' }];
     const out = matchModels(
       session,
       benches,
-      { "copilot-gpt-4o-mini-enterprise": "gpt-4o-mini" },
-      0.72
+      { 'copilot-gpt-4o-mini-enterprise': 'gpt-4o-mini' },
+      0.72,
     );
-    expect(out[0].benchmark?.slug).toBe("gpt-4o-mini");
-    expect(out[0].badges).toContain("matched");
-    expect(out[0].badges).toContain("enterprise");
+    expect(out[0].benchmark?.slug).toBe('gpt-4o-mini');
+    expect(out[0].badges).toContain('matched');
+    expect(out[0].badges).toContain('enterprise');
   });
 
-  it("fuzzy-matches display name", () => {
-    const out = matchModels([{ id: "x", name: "Claude 3.5 Sonnet" }], benches, {}, 0.72);
-    expect(out[0].benchmark?.slug).toBe("claude-3-5-sonnet");
-    expect(out[0].badges).toEqual(["matched"]);
+  it('fuzzy-matches display name', () => {
+    const out = matchModels([{ id: 'x', name: 'Claude 3.5 Sonnet' }], benches, {}, 0.72);
+    expect(out[0].benchmark?.slug).toBe('claude-3-5-sonnet');
+    expect(out[0].badges).toEqual(['matched']);
   });
 
-  it("returns null benchmark when below threshold", () => {
+  it('returns null benchmark when below threshold', () => {
     const out = matchModels(
-      [{ id: "custom-corp-llm", name: "Corp Internal LLM v9" }],
+      [{ id: 'custom-corp-llm', name: 'Corp Internal LLM v9' }],
       benches,
       {},
-      0.72
+      0.72,
     );
     expect(out[0].benchmark).toBeNull();
-    expect(out[0].badges).toContain("weak");
+    expect(out[0].badges).toContain('weak');
   });
 });
 ```
@@ -508,111 +508,111 @@ Defaults context/thinking from spec §7.1; bump thinking one step if any `reason
 - [ ] **Step 1: Write failing ranker tests**
 
 ```ts
-import { describe, it, expect } from "vitest";
-import { rankRecommendations } from "../ranking/task-ranker";
+import { describe, it, expect } from 'vitest';
+import { rankRecommendations } from '../ranking/task-ranker';
 
-describe("rankRecommendations", () => {
-  it("prefers high coding index for pythonScript among matched models", () => {
+describe('rankRecommendations', () => {
+  it('prefers high coding index for pythonScript among matched models', () => {
     const matched = [
       {
-        session: { id: "a", name: "Cheap Coder" },
+        session: { id: 'a', name: 'Cheap Coder' },
         benchmark: {
-          slug: "cheap-coder",
-          name: "Cheap Coder",
+          slug: 'cheap-coder',
+          name: 'Cheap Coder',
           coding: 90,
           intelligence: 40,
           blendedPricePer1M: 1,
           evaluations: { livecodebench: 0.8 },
         },
         score: 1,
-        badges: ["matched" as const],
+        badges: ['matched' as const],
       },
       {
-        session: { id: "b", name: "Smart Writer" },
+        session: { id: 'b', name: 'Smart Writer' },
         benchmark: {
-          slug: "smart-writer",
-          name: "Smart Writer",
+          slug: 'smart-writer',
+          name: 'Smart Writer',
           coding: 20,
           intelligence: 95,
           blendedPricePer1M: 10,
           evaluations: {},
         },
         score: 1,
-        badges: ["matched" as const],
+        badges: ['matched' as const],
       },
     ];
     const top = rankRecommendations({
       matched,
-      arena: [{ model: "Cheap Coder", rank: 1, score: 1200 }],
-      profileId: "pythonScript",
+      arena: [{ model: 'Cheap Coder', rank: 1, score: 1200 }],
+      profileId: 'pythonScript',
       weights: { taskFit: 0.5, arena: 0.3, cost: 0.2 },
-      reasoningModelPatterns: ["o1", "o3"],
+      reasoningModelPatterns: ['o1', 'o3'],
     });
-    expect(top[0].sessionModel.id).toBe("a");
+    expect(top[0].sessionModel.id).toBe('a');
     expect(top.length).toBeLessThanOrEqual(3);
   });
 
-  it("fills with weak matches when fewer than 3 matched", () => {
+  it('fills with weak matches when fewer than 3 matched', () => {
     const matched = [
       {
-        session: { id: "only", name: "Only" },
+        session: { id: 'only', name: 'Only' },
         benchmark: {
-          slug: "only",
-          name: "Only",
+          slug: 'only',
+          name: 'Only',
           intelligence: 50,
           blendedPricePer1M: 2,
           evaluations: {},
         },
         score: 1,
-        badges: ["matched" as const],
+        badges: ['matched' as const],
       },
       {
-        session: { id: "weak1", name: "Weak One" },
+        session: { id: 'weak1', name: 'Weak One' },
         benchmark: null,
         score: 0,
-        badges: ["weak" as const],
+        badges: ['weak' as const],
       },
       {
-        session: { id: "weak2", name: "Weak Two" },
+        session: { id: 'weak2', name: 'Weak Two' },
         benchmark: null,
         score: 0,
-        badges: ["weak" as const],
+        badges: ['weak' as const],
       },
     ];
     const top = rankRecommendations({
       matched,
       arena: [],
-      profileId: "spec",
+      profileId: 'spec',
       weights: { taskFit: 0.5, arena: 0.3, cost: 0.2 },
       reasoningModelPatterns: [],
     });
     expect(top).toHaveLength(3);
-    expect(top.some((r) => r.badges.includes("weak"))).toBe(true);
+    expect(top.some((r) => r.badges.includes('weak'))).toBe(true);
   });
 
-  it("bumps thinking for reasoning model patterns", () => {
+  it('bumps thinking for reasoning model patterns', () => {
     const matched = [
       {
-        session: { id: "o3-mini", name: "o3-mini" },
+        session: { id: 'o3-mini', name: 'o3-mini' },
         benchmark: {
-          slug: "o3-mini",
-          name: "o3-mini",
+          slug: 'o3-mini',
+          name: 'o3-mini',
           intelligence: 80,
           blendedPricePer1M: 5,
           evaluations: {},
         },
         score: 1,
-        badges: ["matched" as const],
+        badges: ['matched' as const],
       },
     ];
     const top = rankRecommendations({
       matched,
       arena: [],
-      profileId: "userStory",
+      profileId: 'userStory',
       weights: { taskFit: 1, arena: 0, cost: 0 },
-      reasoningModelPatterns: ["o3"],
+      reasoningModelPatterns: ['o3'],
     });
-    expect(top[0].thinkingEffort).not.toBe("low");
+    expect(top[0].thinkingEffort).not.toBe('low');
   });
 });
 ```
@@ -649,25 +649,25 @@ Normalize each component 0..1 across the **matched-with-benchmark** subset; weak
 - [ ] **Step 2: Write tests with mock fetch**
 
 ```ts
-import { describe, it, expect, vi } from "vitest";
-import { fetchArtificialAnalysisModels } from "../providers/artificial-analysis";
-import fixture from "./fixtures/aa-models.json";
+import { describe, it, expect, vi } from 'vitest';
+import { fetchArtificialAnalysisModels } from '../providers/artificial-analysis';
+import fixture from './fixtures/aa-models.json';
 
-describe("fetchArtificialAnalysisModels", () => {
-  it("rejects empty api key", async () => {
+describe('fetchArtificialAnalysisModels', () => {
+  it('rejects empty api key', async () => {
     await expect(
-      fetchArtificialAnalysisModels({ apiKey: "", timeoutMs: 1000 })
-    ).rejects.toMatchObject({ code: "missing_api_key" });
+      fetchArtificialAnalysisModels({ apiKey: '', timeoutMs: 1000 }),
+    ).rejects.toMatchObject({ code: 'missing_api_key' });
   });
 
-  it("maps list response to BenchmarkModel[]", async () => {
+  it('maps list response to BenchmarkModel[]', async () => {
     const fetchImpl = vi.fn().mockResolvedValue({
       ok: true,
       status: 200,
       json: async () => fixture,
     });
     const models = await fetchArtificialAnalysisModels({
-      apiKey: "test",
+      apiKey: 'test',
       timeoutMs: 5000,
       fetchImpl: fetchImpl as unknown as typeof fetch,
     });
@@ -675,7 +675,7 @@ describe("fetchArtificialAnalysisModels", () => {
     expect(models[0].slug).toBeTruthy();
   });
 
-  it("surfaces http 429", async () => {
+  it('surfaces http 429', async () => {
     const fetchImpl = vi.fn().mockResolvedValue({
       ok: false,
       status: 429,
@@ -683,11 +683,11 @@ describe("fetchArtificialAnalysisModels", () => {
     });
     await expect(
       fetchArtificialAnalysisModels({
-        apiKey: "test",
+        apiKey: 'test',
         timeoutMs: 5000,
         fetchImpl: fetchImpl as unknown as typeof fetch,
-      })
-    ).rejects.toMatchObject({ code: "http_error", status: 429 });
+      }),
+    ).rejects.toMatchObject({ code: 'http_error', status: 429 });
   });
 });
 ```
@@ -733,8 +733,8 @@ Default `wulong-mirror` base URL (document exact URL in code, e.g. community JSO
 - [ ] **Step 1: Implement**
 
 ```ts
-import * as vscode from "vscode";
-import type { SessionModel } from "../types";
+import * as vscode from 'vscode';
+import type { SessionModel } from '../types';
 
 export async function discoverSessionModels(): Promise<SessionModel[]> {
   const models = await vscode.lm.selectChatModels();
@@ -815,7 +815,7 @@ validate → apply; copy → clipboard; refresh → goto fetch
 - [ ] **Step 3: Wire `extension.ts`**
 
 ```ts
-import { runRecommendCommand } from "./commands/recommend";
+import { runRecommendCommand } from './commands/recommend';
 // registerCommand → runRecommendCommand
 ```
 

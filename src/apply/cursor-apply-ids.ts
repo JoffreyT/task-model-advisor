@@ -1,4 +1,4 @@
-import type { Recommendation } from "../types";
+import type { Recommendation } from '../types';
 
 export interface CursorModelParam {
   id: string;
@@ -11,8 +11,8 @@ export function candidateModelIds(rec: Recommendation): string[] {
   const guessed = raw.map((s) =>
     s
       .toLowerCase()
-      .replace(/[^a-z0-9.]+/g, "-")
-      .replace(/^-+|-+$/g, "")
+      .replace(/[^a-z0-9.]+/g, '-')
+      .replace(/^-+|-+$/g, ''),
   );
   const out: string[] = [];
   const seen = new Set<string>();
@@ -29,28 +29,28 @@ export function candidateModelIds(rec: Recommendation): string[] {
  * `off` omits the param (model default / no extended thinking).
  */
 export function thinkingToEffortParams(
-  thinking: Recommendation["thinkingEffort"]
+  thinking: Recommendation['thinkingEffort'],
 ): CursorModelParam[] {
-  if (thinking === "off") return [];
-  return [{ id: "effort", value: thinking }];
+  if (thinking === 'off') return [];
+  return [{ id: 'effort', value: thinking }];
 }
 
 /**
  * Map advisor context tier → Cursor Max Mode.
  * High-context recommendations enable Max Mode; others leave it off.
  */
-export function contextToMaxMode(context: Recommendation["contextWindow"]): boolean {
-  return context === "high";
+export function contextToMaxMode(context: Recommendation['contextWindow']): boolean {
+  return context === 'high';
 }
 
 /** Params embedded in switchToModelSlug's modelIdWithParams JSON. */
 export function buildSwitchParams(rec: Recommendation): CursorModelParam[] {
   const params = thinkingToEffortParams(rec.thinkingEffort);
   // Some catalog models expose a `context` enum; harmless if unsupported.
-  if (rec.contextWindow === "high") {
-    params.push({ id: "context", value: "high" });
-  } else if (rec.contextWindow === "medium") {
-    params.push({ id: "context", value: "medium" });
+  if (rec.contextWindow === 'high') {
+    params.push({ id: 'context', value: 'high' });
+  } else if (rec.contextWindow === 'medium') {
+    params.push({ id: 'context', value: 'medium' });
   }
   return params;
 }

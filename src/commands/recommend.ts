@@ -1,36 +1,37 @@
-import * as vscode from "vscode";
-import { applyRecommendation, copyRecommendationToClipboard } from "../apply/apply-adapter";
-import { resolveConfig } from "../config";
-import { discoverSessionModels } from "../host/model-discovery";
-import { matchModels } from "../matching/model-matcher";
+import * as vscode from 'vscode';
+
+import { applyRecommendation, copyRecommendationToClipboard } from '../apply/apply-adapter';
+import { resolveConfig } from '../config';
+import { discoverSessionModels } from '../host/model-discovery';
+import { messagesFor } from '../i18n';
+import { matchModels } from '../matching/model-matcher';
+import { ArenaError, fetchArenaLeaderboard } from '../providers/arena';
 import {
   ArtificialAnalysisError,
   fetchArtificialAnalysisModels,
-} from "../providers/artificial-analysis";
-import { ArenaError, fetchArenaLeaderboard } from "../providers/arena";
-import { rankRecommendations } from "../ranking/task-ranker";
+} from '../providers/artificial-analysis';
+import { rankRecommendations } from '../ranking/task-ranker';
 import type {
   AdvisorConfig,
   ArenaEntry,
   BenchmarkModel,
   SessionModel,
   TaskCategoryId,
-} from "../types";
-import { messagesFor } from "../i18n";
-import { showRecommendations } from "../ui/recommendation-ui";
-import { pickTask } from "../ui/task-picker";
+} from '../types';
+import { showRecommendations } from '../ui/recommendation-ui';
+import { pickTask } from '../ui/task-picker';
 
 function loadAdvisorConfig(): AdvisorConfig {
-  const section = vscode.workspace.getConfiguration("taskModelAdvisor");
+  const section = vscode.workspace.getConfiguration('taskModelAdvisor');
   return resolveConfig({
     artificialAnalysis: {
-      apiKey: section.get<string>("artificialAnalysis.apiKey"),
+      apiKey: section.get<string>('artificialAnalysis.apiKey'),
     },
     cursor: {
-      apiKey: section.get<string>("cursor.apiKey"),
+      apiKey: section.get<string>('cursor.apiKey'),
     },
-    language: section.get<string>("language"),
-    recommendationCount: section.get<number>("recommendationCount"),
+    language: section.get<string>('language'),
+    recommendationCount: section.get<number>('recommendationCount'),
   });
 }
 
@@ -43,7 +44,7 @@ interface FetchBundle {
 
 async function fetchBenchmarksAndSession(
   config: AdvisorConfig,
-  categoryId: TaskCategoryId
+  categoryId: TaskCategoryId,
 ): Promise<FetchBundle> {
   const warnings: string[] = [];
   const arenaCategory = config.arena.categories[categoryId];
@@ -61,7 +62,7 @@ async function fetchBenchmarksAndSession(
     .then((result) => {
       if (result.degraded) {
         warnings.push(
-          "Arena leaderboard unavailable (empty): rankings use Artificial Analysis only."
+          'Arena leaderboard unavailable (empty): rankings use Artificial Analysis only.',
         );
       }
       return result.entries;
@@ -69,14 +70,14 @@ async function fetchBenchmarksAndSession(
     .catch((err: unknown) => {
       if (err instanceof ArenaError) {
         warnings.push(
-          `Arena leaderboard unavailable (${err.code}): rankings use Artificial Analysis only.`
+          `Arena leaderboard unavailable (${err.code}): rankings use Artificial Analysis only.`,
         );
       } else if (err instanceof Error) {
         warnings.push(
-          `Arena leaderboard unavailable: ${err.message}. Rankings use Artificial Analysis only.`
+          `Arena leaderboard unavailable: ${err.message}. Rankings use Artificial Analysis only.`,
         );
       } else {
-        warnings.push("Arena leaderboard unavailable. Rankings use Artificial Analysis only.");
+        warnings.push('Arena leaderboard unavailable. Rankings use Artificial Analysis only.');
       }
       return [] as ArenaEntry[];
     });
@@ -114,19 +115,19 @@ export async function runRecommendCommand(): Promise<void> {
       bundle = await vscode.window.withProgress(
         {
           location: vscode.ProgressLocation.Notification,
-          title: "Task Model Advisor",
+          title: 'Task Model Advisor',
           cancellable: false,
         },
-        async () => fetchBenchmarksAndSession(config, categoryId)
+        async () => fetchBenchmarksAndSession(config, categoryId),
       );
     } catch (err) {
       if (err instanceof ArtificialAnalysisError) {
         void vscode.window.showErrorMessage(
-          `Artificial Analysis fetch failed (${err.code}): ${err.message}`
+          `Artificial Analysis fetch failed (${err.code}): ${err.message}`,
         );
         return;
       }
-      const message = err instanceof Error ? err.message : "Unknown fetch error";
+      const message = err instanceof Error ? err.message : 'Unknown fetch error';
       void vscode.window.showErrorMessage(`Task Model Advisor fetch failed: ${message}`);
       return;
     }
@@ -135,7 +136,7 @@ export async function runRecommendCommand(): Promise<void> {
 
     if (sessionModels.length === 0) {
       void vscode.window.showErrorMessage(
-        "No chat models found in this session. Sign in to your AI provider (e.g. GitHub Copilot). On Cursor, set taskModelAdvisor.cursor.apiKey or run `agent login`."
+        'No chat models found in this session. Sign in to your AI provider (e.g. GitHub Copilot). On Cursor, set taskModelAdvisor.cursor.apiKey or run `agent login`.',
       );
       return;
     }
@@ -144,7 +145,7 @@ export async function runRecommendCommand(): Promise<void> {
       sessionModels,
       benchmarks,
       config.modelAliases,
-      config.matching.fuzzyThreshold
+      config.matching.fuzzyThreshold,
     );
 
     const recommendations = rankRecommendations({
@@ -158,7 +159,7 @@ export async function runRecommendCommand(): Promise<void> {
 
     const taskLabel = messages.task.taskLabel(
       messages.task.categories[categoryId],
-      messages.task.complexity[complexity]
+      messages.task.complexity[complexity],
     );
     const choice = await showRecommendations(recommendations, warnings, taskLabel, messages);
     if (!choice) return;
@@ -168,11 +169,11 @@ export async function runRecommendCommand(): Promise<void> {
 
     const rank = choice.index + 1;
 
-    if (choice.action === "refresh") {
+    if (choice.action === 'refresh') {
       continue;
     }
 
-    if (choice.action === "copy") {
+    if (choice.action === 'copy') {
       await copyRecommendationToClipboard(rec, categoryId, complexity, messages, rank);
       return;
     }

@@ -64,7 +64,7 @@ import {
   RANKING_WEIGHTS,
   REASONING_MODEL_PATTERNS,
   RECOMMENDATION_COUNT_DEFAULT,
-} from "../constants";
+} from '../constants';
 ```
 
 Inside `it("uses extension constants when raw is empty")`, after `expect(c.cursor.apiKey).toBe("");`, add:
@@ -76,14 +76,14 @@ expect(c.recommendationCount).toBe(RECOMMENDATION_COUNT_DEFAULT);
 Append this test to the `describe("resolveConfig")` block:
 
 ```typescript
-it("accepts an integer recommendation count from 3 to 10 and otherwise uses 3", () => {
+it('accepts an integer recommendation count from 3 to 10 and otherwise uses 3', () => {
   expect(resolveConfig({ recommendationCount: 3 }).recommendationCount).toBe(3);
   expect(resolveConfig({ recommendationCount: 7 }).recommendationCount).toBe(7);
   expect(resolveConfig({ recommendationCount: 10 }).recommendationCount).toBe(10);
   expect(resolveConfig({ recommendationCount: 2 }).recommendationCount).toBe(3);
   expect(resolveConfig({ recommendationCount: 11 }).recommendationCount).toBe(3);
   expect(resolveConfig({ recommendationCount: 3.5 }).recommendationCount).toBe(3);
-  expect(resolveConfig({ recommendationCount: "4" }).recommendationCount).toBe(3);
+  expect(resolveConfig({ recommendationCount: '4' }).recommendationCount).toBe(3);
 });
 ```
 
@@ -114,7 +114,7 @@ In `src/config.ts`, import the three new constants and add:
 
 ```typescript
 export function clampRecommendationCount(value: unknown): number {
-  if (typeof value !== "number" || !Number.isInteger(value)) {
+  if (typeof value !== 'number' || !Number.isInteger(value)) {
     return RECOMMENDATION_COUNT_DEFAULT;
   }
   if (value < RECOMMENDATION_COUNT_MIN || value > RECOMMENDATION_COUNT_MAX) {
@@ -153,21 +153,21 @@ Expected: PASS
 Append this test to `describe("resolveConfig")` in `src/__tests__/config.test.ts`:
 
 ```typescript
-it("matches the contributed recommendationCount bounds", () => {
-  const pkg = JSON.parse(readFileSync(resolve(process.cwd(), "package.json"), "utf8")) as {
+it('matches the contributed recommendationCount bounds', () => {
+  const pkg = JSON.parse(readFileSync(resolve(process.cwd(), 'package.json'), 'utf8')) as {
     contributes: {
       configuration: {
         properties: Record<string, { minimum?: number; maximum?: number; default?: number }>;
       };
     };
   };
-  const property = pkg.contributes.configuration.properties["taskModelAdvisor.recommendationCount"];
+  const property = pkg.contributes.configuration.properties['taskModelAdvisor.recommendationCount'];
   expect(property).toMatchObject({
-    type: "number",
+    type: 'number',
     minimum: RECOMMENDATION_COUNT_MIN,
     maximum: RECOMMENDATION_COUNT_MAX,
     default: RECOMMENDATION_COUNT_DEFAULT,
-    description: "Number of model recommendations to show (3–10).",
+    description: 'Number of model recommendations to show (3–10).',
   });
 });
 ```
@@ -198,10 +198,10 @@ Change `SETTING_KEYS` in `src/seed-settings.ts` to:
 
 ```typescript
 export const SETTING_KEYS = [
-  "artificialAnalysis.apiKey",
-  "cursor.apiKey",
-  "language",
-  "recommendationCount",
+  'artificialAnalysis.apiKey',
+  'cursor.apiKey',
+  'language',
+  'recommendationCount',
 ] as const;
 ```
 
@@ -241,26 +241,26 @@ function recommendation(id: string, score: number, price: number, cost: number):
     sessionModel: { id, name: id },
     score,
     breakdown: { taskFit: score, arena: 0, cost },
-    contextWindow: "standard",
-    thinkingEffort: "low",
-    rationale: "",
-    badges: ["matched"],
+    contextWindow: 'standard',
+    thinkingEffort: 'low',
+    rationale: '',
+    badges: ['matched'],
     blendedPricePer1M: price,
-    costTier: "medium",
+    costTier: 'medium',
   };
 }
 
-describe("selectRecommendations", () => {
+describe('selectRecommendations', () => {
   const ranked = [
-    recommendation("a", 5, 10, 0.08),
-    recommendation("b", 4, 10, 0.08),
-    recommendation("c", 3, 10, 0.08),
-    recommendation("d", 2, 1, 0.54),
-    recommendation("e", 1, 10, 0.08),
+    recommendation('a', 5, 10, 0.08),
+    recommendation('b', 4, 10, 0.08),
+    recommendation('c', 3, 10, 0.08),
+    recommendation('d', 2, 1, 0.54),
+    recommendation('e', 1, 10, 0.08),
   ];
 
-  it("keeps the diversified top 3 when limit is omitted or invalid", () => {
-    const top3 = ["a", "b", "d"];
+  it('keeps the diversified top 3 when limit is omitted or invalid', () => {
+    const top3 = ['a', 'b', 'd'];
     expect(selectRecommendations(ranked).map((row) => row.sessionModel.id)).toEqual(top3);
     expect(selectRecommendations(ranked, 3).map((row) => row.sessionModel.id)).toEqual(top3);
     expect(selectRecommendations(ranked, 2).map((row) => row.sessionModel.id)).toEqual(top3);
@@ -268,25 +268,25 @@ describe("selectRecommendations", () => {
     expect(selectRecommendations(ranked, 3.5).map((row) => row.sessionModel.id)).toEqual(top3);
   });
 
-  it("appends later models by rank without moving the top 3", () => {
+  it('appends later models by rank without moving the top 3', () => {
     expect(selectRecommendations(ranked, 4).map((row) => row.sessionModel.id)).toEqual([
-      "a",
-      "b",
-      "d",
-      "c",
+      'a',
+      'b',
+      'd',
+      'c',
     ]);
     expect(selectRecommendations(ranked, 10).map((row) => row.sessionModel.id)).toEqual([
-      "a",
-      "b",
-      "d",
-      "c",
-      "e",
+      'a',
+      'b',
+      'd',
+      'c',
+      'e',
     ]);
   });
 
-  it("returns every model when the list is shorter than the limit", () => {
+  it('returns every model when the list is shorter than the limit', () => {
     const short = ranked.slice(0, 2);
-    expect(selectRecommendations(short, 10).map((row) => row.sessionModel.id)).toEqual(["a", "b"]);
+    expect(selectRecommendations(short, 10).map((row) => row.sessionModel.id)).toEqual(['a', 'b']);
   });
 });
 ```
@@ -296,7 +296,7 @@ describe("selectRecommendations", () => {
 Inside `describe("rankRecommendations")`, append:
 
 ```typescript
-it("extends the same top 3 when limit is above 3", () => {
+it('extends the same top 3 when limit is above 3', () => {
   const matched = [50, 40, 30, 20, 10].map((intelligence) => ({
     session: { id: `m${intelligence}`, name: `m${intelligence}` },
     benchmark: {
@@ -307,20 +307,20 @@ it("extends the same top 3 when limit is above 3", () => {
       evaluations: {},
     },
     score: 1,
-    badges: ["matched" as const],
+    badges: ['matched' as const],
   }));
   const input = {
     matched,
     arena: [],
-    engineId: "balanced" as const,
+    engineId: 'balanced' as const,
     weights: { taskFit: 1, arena: 0, cost: 0 },
     reasoningModelPatterns: [],
   };
   const head = rankRecommendations(input).map((row) => row.sessionModel.id);
   const extended = rankRecommendations({ ...input, limit: 10 });
-  expect(head).toEqual(["m50", "m40", "m30"]);
+  expect(head).toEqual(['m50', 'm40', 'm30']);
   expect(extended.map((row) => row.sessionModel.id).slice(0, 3)).toEqual(head);
-  expect(extended.map((row) => row.sessionModel.id)).toEqual(["m50", "m40", "m30", "m20", "m10"]);
+  expect(extended.map((row) => row.sessionModel.id)).toEqual(['m50', 'm40', 'm30', 'm20', 'm10']);
 });
 ```
 
@@ -391,13 +391,13 @@ In `loadAdvisorConfig`, add `recommendationCount` to the object passed to `resol
 ```typescript
 return resolveConfig({
   artificialAnalysis: {
-    apiKey: section.get<string>("artificialAnalysis.apiKey"),
+    apiKey: section.get<string>('artificialAnalysis.apiKey'),
   },
   cursor: {
-    apiKey: section.get<string>("cursor.apiKey"),
+    apiKey: section.get<string>('cursor.apiKey'),
   },
-  language: section.get<string>("language"),
-  recommendationCount: section.get<number>("recommendationCount"),
+  language: section.get<string>('language'),
+  recommendationCount: section.get<number>('recommendationCount'),
 });
 ```
 

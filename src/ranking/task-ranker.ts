@@ -1,6 +1,6 @@
-import { clampRecommendationCount } from "../config";
-import type { MatchedModel } from "../matching/model-matcher";
-import { normalizeModelKey } from "../matching/normalize";
+import { clampRecommendationCount } from '../config';
+import type { MatchedModel } from '../matching/model-matcher';
+import { normalizeModelKey } from '../matching/normalize';
 import type {
   ArenaEntry,
   BenchmarkModel,
@@ -8,23 +8,23 @@ import type {
   Recommendation,
   SessionModel,
   TaskCategoryId,
-} from "../types";
+} from '../types';
 import {
+  blendCategoryPillar,
   CATEGORY_SCORE_WEIGHT,
   COMPLEXITY_SCORE_WEIGHT,
-  blendCategoryPillar,
   rawCategoryFit,
   rawComplexityFit,
   resolveCategoryDefaults,
-} from "./category-fit";
-import { absoluteCostScore } from "./cost-score";
+} from './category-fit';
+import { absoluteCostScore } from './cost-score';
 
 const WEAK_SCORE_OFFSET = 0.001;
 
-const THINKING_LEVELS = ["off", "low", "medium", "high"] as const;
+const THINKING_LEVELS = ['off', 'low', 'medium', 'high'] as const;
 
-type ThinkingEffort = Recommendation["thinkingEffort"];
-type ContextWindow = Recommendation["contextWindow"];
+type ThinkingEffort = Recommendation['thinkingEffort'];
+type ContextWindow = Recommendation['contextWindow'];
 
 export interface RankRecommendationsInput {
   matched: MatchedModel[];
@@ -35,10 +35,10 @@ export interface RankRecommendationsInput {
   limit?: number;
 }
 
-const CONTEXT_TIERS: ContextWindow[] = ["standard", "medium", "high"];
+const CONTEXT_TIERS: ContextWindow[] = ['standard', 'medium', 'high'];
 
 function isWeakMatch(m: MatchedModel): boolean {
-  return m.benchmark === null || m.badges.includes("weak");
+  return m.benchmark === null || m.badges.includes('weak');
 }
 
 function minMax(values: number[]): number[] {
@@ -52,13 +52,13 @@ function minMax(values: number[]): number[] {
 function findArenaEntry(
   session: SessionModel,
   benchmark: BenchmarkModel | null,
-  arenaByKey: Map<string, ArenaEntry>
+  arenaByKey: Map<string, ArenaEntry>,
 ): ArenaEntry | undefined {
   const keys = [
     normalizeModelKey(session.name),
     normalizeModelKey(session.id),
-    benchmark ? normalizeModelKey(benchmark.name) : "",
-    benchmark ? normalizeModelKey(benchmark.slug) : "",
+    benchmark ? normalizeModelKey(benchmark.name) : '',
+    benchmark ? normalizeModelKey(benchmark.slug) : '',
   ].filter(Boolean);
 
   for (const key of keys) {
@@ -79,7 +79,7 @@ function buildArenaLookup(arena: ArenaEntry[]): Map<string, ArenaEntry> {
 function rawArenaScore(
   entry: ArenaEntry | undefined,
   arena: ArenaEntry[],
-  useElo: boolean
+  useElo: boolean,
 ): number | null {
   if (!entry) return null;
   if (useElo) {
@@ -91,9 +91,9 @@ function rawArenaScore(
 }
 
 function tokensToContextTier(tokens: number): ContextWindow {
-  if (tokens < 48_000) return "standard";
-  if (tokens < 100_000) return "medium";
-  return "high";
+  if (tokens < 48_000) return 'standard';
+  if (tokens < 100_000) return 'medium';
+  return 'high';
 }
 
 function contextTierRank(tier: ContextWindow): number {
@@ -119,7 +119,7 @@ function normalizeArenaScores(rawArena: Array<number | null>, useElo: boolean): 
 }
 
 function matchesReasoningPattern(session: SessionModel, patterns: string[]): boolean {
-  const haystack = [session.id, session.name, session.family ?? ""].join(" ").toLowerCase();
+  const haystack = [session.id, session.name, session.family ?? ''].join(' ').toLowerCase();
   return patterns.some((p) => p.length > 0 && haystack.includes(p.toLowerCase()));
 }
 
@@ -132,7 +132,7 @@ function bumpThinking(effort: ThinkingEffort): ThinkingEffort {
 function resolveContextWindow(
   categoryId: TaskCategoryId,
   complexity: ComplexityLevel,
-  benchmark: BenchmarkModel | null
+  benchmark: BenchmarkModel | null,
 ): ContextWindow {
   let ctx = resolveCategoryDefaults(categoryId, complexity).contextWindow;
   if (benchmark?.contextWindowTokens != null) {
@@ -142,43 +142,43 @@ function resolveContextWindow(
 }
 
 function buildRationale(
-  breakdown: Recommendation["breakdown"],
-  blendedPricePer1M: number | null
+  breakdown: Recommendation['breakdown'],
+  blendedPricePer1M: number | null,
 ): string {
   const factors: Array<{ label: string; contribution: number }> = [
     {
-      label: "category fit",
+      label: 'category fit',
       contribution: CATEGORY_SCORE_WEIGHT * breakdown.categoryFit,
     },
     {
-      label: "complexity fit",
+      label: 'complexity fit',
       contribution: COMPLEXITY_SCORE_WEIGHT * breakdown.complexityFit,
     },
   ];
   factors.sort((a, b) => b.contribution - a.contribution);
   const top = factors.filter((f) => f.contribution > 0).slice(0, 2);
-  if (top.length === 0) return "Limited benchmark data; session availability only.";
-  const base = `Strong ${top.map((f) => f.label).join(" and ")}.`;
+  if (top.length === 0) return 'Limited benchmark data; session availability only.';
+  const base = `Strong ${top.map((f) => f.label).join(' and ')}.`;
   if (blendedPricePer1M != null && Number.isFinite(blendedPricePer1M)) {
     return `${base} ~$${blendedPricePer1M.toFixed(2)}/1M tokens.`;
   }
   return base;
 }
 
-function costTierFromPrice(price: number | null, prices: number[]): Recommendation["costTier"] {
+function costTierFromPrice(price: number | null, prices: number[]): Recommendation['costTier'] {
   if (price == null || !Number.isFinite(price) || prices.length === 0) {
-    return "unknown";
+    return 'unknown';
   }
-  if (prices.length === 1) return "medium";
+  if (prices.length === 1) return 'medium';
   const sorted = [...prices].sort((a, b) => a - b);
   const lowCut = sorted[Math.floor((sorted.length - 1) / 3)] ?? sorted[0];
   const highCut = sorted[Math.ceil(((sorted.length - 1) * 2) / 3)] ?? sorted[sorted.length - 1];
-  if (price <= lowCut) return "low";
-  if (price >= highCut) return "high";
-  return "medium";
+  if (price <= lowCut) return 'low';
+  if (price >= highCut) return 'high';
+  return 'medium';
 }
 
-export { absoluteCostScore } from "./cost-score";
+export { absoluteCostScore } from './cost-score';
 
 export function rankRecommendations(input: RankRecommendationsInput): Recommendation[] {
   const { matched, arena, categoryId, complexity, reasoningModelPatterns, limit } = input;
@@ -189,7 +189,7 @@ export function rankRecommendations(input: RankRecommendationsInput): Recommenda
   const withBenchmark = matched.filter((m) => !isWeakMatch(m) && m.benchmark);
 
   const arenaEligible = withBenchmark.map((m) =>
-    findArenaEntry(m.session, m.benchmark, arenaByKey)
+    findArenaEntry(m.session, m.benchmark, arenaByKey),
   );
   const rawArena = withBenchmark.map((_, i) => rawArenaScore(arenaEligible[i], arena, useElo));
   const normArena = normalizeArenaScores(rawArena, useElo);
@@ -234,8 +234,8 @@ export function rankRecommendations(input: RankRecommendationsInput): Recommenda
       thinkingEffort,
       rationale: buildRationale(breakdown, blendedPricePer1M),
       badges: m.badges.filter(
-        (b): b is "matched" | "weak" | "enterprise" =>
-          b === "matched" || b === "weak" || b === "enterprise"
+        (b): b is 'matched' | 'weak' | 'enterprise' =>
+          b === 'matched' || b === 'weak' || b === 'enterprise',
       ),
       blendedPricePer1M,
       costTier: costTierFromPrice(blendedPricePer1M, pricesAmongMatched),
@@ -265,13 +265,13 @@ export function rankRecommendations(input: RankRecommendationsInput): Recommenda
       breakdown,
       contextWindow: resolveContextWindow(categoryId, complexity, m.benchmark),
       thinkingEffort,
-      rationale: "Weak match; no reliable benchmark link.",
+      rationale: 'Weak match; no reliable benchmark link.',
       badges: m.badges.filter(
-        (b): b is "matched" | "weak" | "enterprise" =>
-          b === "matched" || b === "weak" || b === "enterprise"
+        (b): b is 'matched' | 'weak' | 'enterprise' =>
+          b === 'matched' || b === 'weak' || b === 'enterprise',
       ),
       blendedPricePer1M: null,
-      costTier: "unknown" as const,
+      costTier: 'unknown' as const,
     };
   });
 
@@ -287,7 +287,7 @@ export function diversifyTop3(ranked: Recommendation[]): Recommendation[] {
   const primaryPrice = primary.blendedPricePer1M;
 
   const valuePick = rest.find((r) => {
-    if (!r.badges.includes("matched")) return false;
+    if (!r.badges.includes('matched')) return false;
     if (r.breakdown.cost < 0.35) return false;
     if (primaryPrice == null || r.blendedPricePer1M == null) {
       return r.breakdown.cost >= primary.breakdown.cost + 0.15;

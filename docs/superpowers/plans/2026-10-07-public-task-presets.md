@@ -61,39 +61,39 @@
 Replace the `TASK_PRESETS` describe in `src/__tests__/classify-other.test.ts` with:
 
 ```ts
-import { describe, it, expect } from "vitest";
-import { classifyOther } from "../task/classify-other";
-import { engineForPreset, PRESET_ENGINE, TASK_PRESETS } from "../task/presets";
-import type { RankingEngineId, TaskPresetId } from "../types";
+import { describe, it, expect } from 'vitest';
+import { classifyOther } from '../task/classify-other';
+import { engineForPreset, PRESET_ENGINE, TASK_PRESETS } from '../task/presets';
+import type { RankingEngineId, TaskPresetId } from '../types';
 
-describe("TASK_PRESETS", () => {
-  it("has nine entries ending with other", () => {
+describe('TASK_PRESETS', () => {
+  it('has nine entries ending with other', () => {
     expect(TASK_PRESETS.map((p) => p.id)).toEqual([
-      "writeCode",
-      "debug",
-      "refactor",
-      "codeReview",
-      "spec",
-      "userStory",
-      "tests",
-      "cheap",
-      "other",
+      'writeCode',
+      'debug',
+      'refactor',
+      'codeReview',
+      'spec',
+      'userStory',
+      'tests',
+      'cheap',
+      'other',
     ]);
   });
 
-  it("maps every non-other preset to an engine", () => {
-    const expected: Record<Exclude<TaskPresetId, "other">, RankingEngineId> = {
-      writeCode: "coding",
-      debug: "reasoning",
-      refactor: "coding",
-      codeReview: "reasoning",
-      spec: "writing",
-      userStory: "writing",
-      tests: "reasoning",
-      cheap: "cheap",
+  it('maps every non-other preset to an engine', () => {
+    const expected: Record<Exclude<TaskPresetId, 'other'>, RankingEngineId> = {
+      writeCode: 'coding',
+      debug: 'reasoning',
+      refactor: 'coding',
+      codeReview: 'reasoning',
+      spec: 'writing',
+      userStory: 'writing',
+      tests: 'reasoning',
+      cheap: 'cheap',
     };
     expect(PRESET_ENGINE).toEqual(expected);
-    for (const id of Object.keys(expected) as Array<Exclude<TaskPresetId, "other">>) {
+    for (const id of Object.keys(expected) as Array<Exclude<TaskPresetId, 'other'>>) {
       expect(engineForPreset(id)).toBe(expected[id]);
     }
   });
@@ -114,17 +114,17 @@ In `src/types.ts`, replace the first line with:
 
 ```ts
 export type TaskPresetId =
-  | "writeCode"
-  | "debug"
-  | "refactor"
-  | "codeReview"
-  | "spec"
-  | "userStory"
-  | "tests"
-  | "cheap"
-  | "other";
+  | 'writeCode'
+  | 'debug'
+  | 'refactor'
+  | 'codeReview'
+  | 'spec'
+  | 'userStory'
+  | 'tests'
+  | 'cheap'
+  | 'other';
 
-export type RankingEngineId = "coding" | "reasoning" | "writing" | "cheap" | "balanced";
+export type RankingEngineId = 'coding' | 'reasoning' | 'writing' | 'cheap' | 'balanced';
 ```
 
 In `AdvisorConfig`, change `categories: Record<TaskProfileId, string>` to `categories: Record<RankingEngineId, string>`.
@@ -134,16 +134,16 @@ Remove every remaining `TaskProfileId` import/use as you touch files. After this
 `src/constants.ts`:
 
 ```ts
-import type { ApplyStrategy, ArenaSource, RankingWeights, RankingEngineId } from "./types";
+import type { ApplyStrategy, ArenaSource, RankingWeights, RankingEngineId } from './types';
 
-export const ARENA_SOURCE: ArenaSource = "wulong-mirror";
+export const ARENA_SOURCE: ArenaSource = 'wulong-mirror';
 
 export const ARENA_CATEGORIES: Record<RankingEngineId, string> = {
-  coding: "coding",
-  reasoning: "hard_prompts",
-  writing: "text",
-  cheap: "text",
-  balanced: "text",
+  coding: 'coding',
+  reasoning: 'hard_prompts',
+  writing: 'text',
+  cheap: 'text',
+  balanced: 'text',
 };
 ```
 
@@ -152,32 +152,32 @@ Keep the rest of `constants.ts` unchanged.
 `src/task/presets.ts`:
 
 ```ts
-import type { RankingEngineId, TaskPresetId } from "../types";
+import type { RankingEngineId, TaskPresetId } from '../types';
 
 export const TASK_PRESETS: Array<{ id: TaskPresetId }> = [
-  { id: "writeCode" },
-  { id: "debug" },
-  { id: "refactor" },
-  { id: "codeReview" },
-  { id: "spec" },
-  { id: "userStory" },
-  { id: "tests" },
-  { id: "cheap" },
-  { id: "other" },
+  { id: 'writeCode' },
+  { id: 'debug' },
+  { id: 'refactor' },
+  { id: 'codeReview' },
+  { id: 'spec' },
+  { id: 'userStory' },
+  { id: 'tests' },
+  { id: 'cheap' },
+  { id: 'other' },
 ];
 
-export const PRESET_ENGINE: Record<Exclude<TaskPresetId, "other">, RankingEngineId> = {
-  writeCode: "coding",
-  debug: "reasoning",
-  refactor: "coding",
-  codeReview: "reasoning",
-  spec: "writing",
-  userStory: "writing",
-  tests: "reasoning",
-  cheap: "cheap",
+export const PRESET_ENGINE: Record<Exclude<TaskPresetId, 'other'>, RankingEngineId> = {
+  writeCode: 'coding',
+  debug: 'reasoning',
+  refactor: 'coding',
+  codeReview: 'reasoning',
+  spec: 'writing',
+  userStory: 'writing',
+  tests: 'reasoning',
+  cheap: 'cheap',
 };
 
-export function engineForPreset(id: Exclude<TaskPresetId, "other">): RankingEngineId {
+export function engineForPreset(id: Exclude<TaskPresetId, 'other'>): RankingEngineId {
   return PRESET_ENGINE[id];
 }
 ```
@@ -209,25 +209,25 @@ Expected: preset describe PASS; `classifyOther` tests still FAIL (old expected i
 In `src/__tests__/i18n.test.ts`, replace the spec-label assertions with:
 
 ```ts
-expect(en.task.presets.writeCode).toBe("Write / edit code");
-expect(en.task.presets.debug).toBe("Debug / explain a bug");
-expect(en.task.presets.refactor).toBe("Refactor / restructure");
-expect(en.task.presets.codeReview).toBe("Review code / find issues");
-expect(en.task.presets.spec).toBe("Write a spec / technical doc");
-expect(en.task.presets.userStory).toBe("Write a user story");
-expect(en.task.presets.tests).toBe("Write tests / scenarios");
-expect(en.task.presets.cheap).toBe("Quick task / cheaper model");
-expect(en.task.presets.other).toBe("Other…");
+expect(en.task.presets.writeCode).toBe('Write / edit code');
+expect(en.task.presets.debug).toBe('Debug / explain a bug');
+expect(en.task.presets.refactor).toBe('Refactor / restructure');
+expect(en.task.presets.codeReview).toBe('Review code / find issues');
+expect(en.task.presets.spec).toBe('Write a spec / technical doc');
+expect(en.task.presets.userStory).toBe('Write a user story');
+expect(en.task.presets.tests).toBe('Write tests / scenarios');
+expect(en.task.presets.cheap).toBe('Quick task / cheaper model');
+expect(en.task.presets.other).toBe('Other…');
 
-expect(fr.task.presets.writeCode).toBe("Écrire / modifier du code");
-expect(fr.task.presets.debug).toBe("Déboguer / expliquer un bug");
-expect(fr.task.presets.refactor).toBe("Refactorer / restructurer");
-expect(fr.task.presets.codeReview).toBe("Revue de code / trouver des problèmes");
-expect(fr.task.presets.spec).toBe("Écrire une spec / doc technique");
-expect(fr.task.presets.userStory).toBe("Écrire une user story");
-expect(fr.task.presets.tests).toBe("Écrire des tests / scénarios");
-expect(fr.task.presets.cheap).toBe("Tâche rapide / modèle pas cher");
-expect(fr.task.presets.other).toBe("Autre…");
+expect(fr.task.presets.writeCode).toBe('Écrire / modifier du code');
+expect(fr.task.presets.debug).toBe('Déboguer / expliquer un bug');
+expect(fr.task.presets.refactor).toBe('Refactorer / restructurer');
+expect(fr.task.presets.codeReview).toBe('Revue de code / trouver des problèmes');
+expect(fr.task.presets.spec).toBe('Écrire une spec / doc technique');
+expect(fr.task.presets.userStory).toBe('Écrire une user story');
+expect(fr.task.presets.tests).toBe('Écrire des tests / scénarios');
+expect(fr.task.presets.cheap).toBe('Tâche rapide / modèle pas cher');
+expect(fr.task.presets.other).toBe('Autre…');
 ```
 
 - [ ] **Step 2: Run i18n tests to verify they fail**
@@ -297,40 +297,40 @@ Rule order (first match wins): `cheap`, then `reasoning`, then `writing`, then `
 - [ ] **Step 1: Replace classifier tests**
 
 ```ts
-describe("classifyOther", () => {
-  it("maps python automation to coding", () => {
-    expect(classifyOther("écrire un script python pour scraper")).toBe("coding");
+describe('classifyOther', () => {
+  it('maps python automation to coding', () => {
+    expect(classifyOther('écrire un script python pour scraper')).toBe('coding');
   });
-  it("maps implement/code keywords to coding", () => {
-    expect(classifyOther("implement the auth API")).toBe("coding");
+  it('maps implement/code keywords to coding', () => {
+    expect(classifyOther('implement the auth API')).toBe('coding');
   });
-  it("maps user story keywords to writing", () => {
-    expect(classifyOther("rédiger une user story Jira")).toBe("writing");
+  it('maps user story keywords to writing', () => {
+    expect(classifyOther('rédiger une user story Jira')).toBe('writing');
   });
-  it("maps spec keywords to writing", () => {
-    expect(classifyOther("write a functional specification")).toBe("writing");
+  it('maps spec keywords to writing', () => {
+    expect(classifyOther('write a functional specification')).toBe('writing');
   });
-  it("maps test scenario keywords to reasoning", () => {
-    expect(classifyOther("scénario de test gherkin")).toBe("reasoning");
+  it('maps test scenario keywords to reasoning', () => {
+    expect(classifyOther('scénario de test gherkin')).toBe('reasoning');
   });
-  it("maps debug keywords to reasoning", () => {
-    expect(classifyOther("debug this bug and explain why")).toBe("reasoning");
+  it('maps debug keywords to reasoning', () => {
+    expect(classifyOther('debug this bug and explain why')).toBe('reasoning');
   });
-  it("maps review keywords to reasoning", () => {
-    expect(classifyOther("revue de code du PR")).toBe("reasoning");
+  it('maps review keywords to reasoning', () => {
+    expect(classifyOther('revue de code du PR')).toBe('reasoning');
   });
-  it("maps cheap/quick keywords to cheap", () => {
-    expect(classifyOther("tâche rapide pas cher")).toBe("cheap");
-    expect(classifyOther("quick draft")).toBe("cheap");
+  it('maps cheap/quick keywords to cheap', () => {
+    expect(classifyOther('tâche rapide pas cher')).toBe('cheap');
+    expect(classifyOther('quick draft')).toBe('cheap');
   });
-  it("prefers cheap when both cheap and coding match", () => {
-    expect(classifyOther("quick python script")).toBe("cheap");
+  it('prefers cheap when both cheap and coding match', () => {
+    expect(classifyOther('quick python script')).toBe('cheap');
   });
-  it("defaults to balanced when unclear", () => {
-    expect(classifyOther("bonjour")).toBe("balanced");
+  it('defaults to balanced when unclear', () => {
+    expect(classifyOther('bonjour')).toBe('balanced');
   });
-  it("defaults empty input to balanced", () => {
-    expect(classifyOther("   ")).toBe("balanced");
+  it('defaults empty input to balanced', () => {
+    expect(classifyOther('   ')).toBe('balanced');
   });
 });
 ```
@@ -344,15 +344,15 @@ Expected: FAIL — still returning old preset ids.
 - [ ] **Step 3: Implement classifier**
 
 ```ts
-import type { RankingEngineId } from "../types";
+import type { RankingEngineId } from '../types';
 
 const RULES: Array<{ id: RankingEngineId; patterns: RegExp[] }> = [
   {
-    id: "cheap",
+    id: 'cheap',
     patterns: [/quick/i, /rapide/i, /cheap/i, /pas cher/i, /\bsimple\b/i, /draft/i, /brouillon/i],
   },
   {
-    id: "reasoning",
+    id: 'reasoning',
     patterns: [
       /debug/i,
       /\bbug\b/i,
@@ -367,7 +367,7 @@ const RULES: Array<{ id: RankingEngineId; patterns: RegExp[] }> = [
     ],
   },
   {
-    id: "writing",
+    id: 'writing',
     patterns: [
       /sp[eé]c/i,
       /specification/i,
@@ -380,7 +380,7 @@ const RULES: Array<{ id: RankingEngineId; patterns: RegExp[] }> = [
     ],
   },
   {
-    id: "coding",
+    id: 'coding',
     patterns: [
       /\bcode\b/i,
       /implement/i,
@@ -397,11 +397,11 @@ const RULES: Array<{ id: RankingEngineId; patterns: RegExp[] }> = [
 
 export function classifyOther(text: string): RankingEngineId {
   const t = text.trim();
-  if (!t) return "balanced";
+  if (!t) return 'balanced';
   for (const rule of RULES) {
     if (rule.patterns.some((p) => p.test(t))) return rule.id;
   }
-  return "balanced";
+  return 'balanced';
 }
 ```
 
@@ -457,30 +457,30 @@ Mechanical replacements in `src/__tests__/task-ranker.test.ts`:
 Add this new test:
 
 ```ts
-it("cheap engine defaults to standard context and low thinking", () => {
+it('cheap engine defaults to standard context and low thinking', () => {
   const matched = [
     {
-      session: { id: "plain", name: "Plain" },
+      session: { id: 'plain', name: 'Plain' },
       benchmark: {
-        slug: "plain",
-        name: "Plain",
+        slug: 'plain',
+        name: 'Plain',
         intelligence: 70,
         blendedPricePer1M: 2,
         evaluations: {},
       },
       score: 1,
-      badges: ["matched" as const],
+      badges: ['matched' as const],
     },
   ];
   const top = rankRecommendations({
     matched,
     arena: [],
-    engineId: "cheap",
+    engineId: 'cheap',
     weights: { taskFit: 1, arena: 0, cost: 0 },
     reasoningModelPatterns: [],
   });
-  expect(top[0].contextWindow).toBe("standard");
-  expect(top[0].thinkingEffort).toBe("low");
+  expect(top[0].contextWindow).toBe('standard');
+  expect(top[0].thinkingEffort).toBe('low');
 });
 ```
 
@@ -491,34 +491,34 @@ import {
   absoluteCostScore,
   rankRecommendations,
   resolveEngineWeights,
-} from "../ranking/task-ranker";
+} from '../ranking/task-ranker';
 
-describe("resolveEngineWeights", () => {
+describe('resolveEngineWeights', () => {
   const base = { taskFit: 0.45, arena: 0.25, cost: 0.3 };
-  it("tilts writing toward taskFit", () => {
-    expect(resolveEngineWeights("writing", base)).toEqual({
+  it('tilts writing toward taskFit', () => {
+    expect(resolveEngineWeights('writing', base)).toEqual({
       taskFit: 0.5,
       arena: 0.25,
       cost: 0.25,
     });
   });
-  it("tilts coding toward cost", () => {
-    expect(resolveEngineWeights("coding", base)).toEqual({
+  it('tilts coding toward cost', () => {
+    expect(resolveEngineWeights('coding', base)).toEqual({
       taskFit: 0.45,
       arena: 0.2,
       cost: 0.35,
     });
   });
-  it("tilts cheap strongly toward cost", () => {
-    expect(resolveEngineWeights("cheap", base)).toEqual({
+  it('tilts cheap strongly toward cost', () => {
+    expect(resolveEngineWeights('cheap', base)).toEqual({
       taskFit: 0.35,
       arena: 0.2,
       cost: 0.45,
     });
   });
-  it("leaves reasoning and balanced at base", () => {
-    expect(resolveEngineWeights("reasoning", base)).toEqual(base);
-    expect(resolveEngineWeights("balanced", base)).toEqual(base);
+  it('leaves reasoning and balanced at base', () => {
+    expect(resolveEngineWeights('reasoning', base)).toEqual(base);
+    expect(resolveEngineWeights('balanced', base)).toEqual(base);
   });
 });
 ```
@@ -547,16 +547,16 @@ function engineDefaults(engineId: RankingEngineId): {
   thinkingEffort: ThinkingEffort;
 } {
   switch (engineId) {
-    case "writing":
-      return { contextWindow: "high", thinkingEffort: "medium" };
-    case "coding":
-      return { contextWindow: "standard", thinkingEffort: "medium" };
-    case "cheap":
-      return { contextWindow: "standard", thinkingEffort: "low" };
-    case "reasoning":
-    case "balanced":
+    case 'writing':
+      return { contextWindow: 'high', thinkingEffort: 'medium' };
+    case 'coding':
+      return { contextWindow: 'standard', thinkingEffort: 'medium' };
+    case 'cheap':
+      return { contextWindow: 'standard', thinkingEffort: 'low' };
+    case 'reasoning':
+    case 'balanced':
     default:
-      return { contextWindow: "medium", thinkingEffort: "medium" };
+      return { contextWindow: 'medium', thinkingEffort: 'medium' };
   }
 }
 ```
@@ -567,29 +567,29 @@ function engineDefaults(engineId: RankingEngineId): {
 ```ts
 export function resolveEngineWeights(
   engineId: RankingEngineId,
-  base: RankingWeights
+  base: RankingWeights,
 ): RankingWeights {
   switch (engineId) {
-    case "writing":
+    case 'writing':
       return {
         taskFit: base.taskFit + 0.05,
         arena: base.arena,
         cost: Math.max(0.15, base.cost - 0.05),
       };
-    case "coding":
+    case 'coding':
       return {
         taskFit: base.taskFit,
         arena: Math.max(0.15, base.arena - 0.05),
         cost: base.cost + 0.05,
       };
-    case "cheap":
+    case 'cheap':
       return {
         taskFit: Math.max(0.25, base.taskFit - 0.1),
         arena: Math.max(0.15, base.arena - 0.05),
         cost: base.cost + 0.15,
       };
-    case "reasoning":
-    case "balanced":
+    case 'reasoning':
+    case 'balanced':
     default:
       return { ...base };
   }
@@ -631,15 +631,15 @@ Expected: PASS.
 Append to `src/__tests__/apply-adapter.test.ts`:
 
 ```ts
-import { toClipboardPayload } from "../apply/apply-adapter";
+import { toClipboardPayload } from '../apply/apply-adapter';
 
-describe("toClipboardPayload", () => {
-  it("writes preset id as task and ranking engine as engine", () => {
-    const payload = toClipboardPayload(fakeRec(), "writeCode", "coding", 2);
-    expect(payload.task).toBe("writeCode");
-    expect(payload.engine).toBe("coding");
+describe('toClipboardPayload', () => {
+  it('writes preset id as task and ranking engine as engine', () => {
+    const payload = toClipboardPayload(fakeRec(), 'writeCode', 'coding', 2);
+    expect(payload.task).toBe('writeCode');
+    expect(payload.engine).toBe('coding');
     expect(payload.rank).toBe(2);
-    expect(payload.modelId).toBe("grok-4.6");
+    expect(payload.modelId).toBe('grok-4.6');
   });
 });
 ```
@@ -655,24 +655,24 @@ Expected: FAIL — missing `engine` argument / field.
 `src/ui/task-picker.ts`:
 
 ```ts
-import * as vscode from "vscode";
-import type { Messages } from "../i18n/types";
-import { classifyOther } from "../task/classify-other";
-import { engineForPreset, TASK_PRESETS } from "../task/presets";
-import type { RankingEngineId, TaskPresetId } from "../types";
+import * as vscode from 'vscode';
+import type { Messages } from '../i18n/types';
+import { classifyOther } from '../task/classify-other';
+import { engineForPreset, TASK_PRESETS } from '../task/presets';
+import type { RankingEngineId, TaskPresetId } from '../types';
 
 type PresetQuickPickItem = vscode.QuickPickItem & { presetId: TaskPresetId };
 
 export async function pickTask(
-  messages: Messages
+  messages: Messages,
 ): Promise<{ presetId: TaskPresetId; engineId: RankingEngineId; customText?: string } | undefined> {
   const preset = await vscode.window.showQuickPick<PresetQuickPickItem>(
     TASK_PRESETS.map((p) => ({ label: messages.task.presets[p.id], presetId: p.id })),
-    { placeHolder: messages.task.placeholder }
+    { placeHolder: messages.task.placeholder },
   );
   if (!preset) return undefined;
 
-  if (preset.presetId !== "other") {
+  if (preset.presetId !== 'other') {
     return { presetId: preset.presetId, engineId: engineForPreset(preset.presetId) };
   }
 
@@ -685,7 +685,7 @@ export async function pickTask(
   const trimmed = text.trim();
   if (!trimmed) return undefined;
 
-  return { presetId: "other", engineId: classifyOther(trimmed), customText: trimmed };
+  return { presetId: 'other', engineId: classifyOther(trimmed), customText: trimmed };
 }
 ```
 
@@ -724,25 +724,25 @@ Expected: PASS. (`config.test.ts` still compares `c.arena.categories` to `ARENA_
 - [ ] **Step 1: Rewrite eval-matrix tests**
 
 ```ts
-import { describe, expect, it } from "vitest";
-import { classifyOther } from "../task/classify-other";
-import { engineForPreset, TASK_PRESETS } from "../task/presets";
-import { formatEvalReport, runEvalMatrix } from "../ranking/eval-matrix";
+import { describe, expect, it } from 'vitest';
+import { classifyOther } from '../task/classify-other';
+import { engineForPreset, TASK_PRESETS } from '../task/presets';
+import { formatEvalReport, runEvalMatrix } from '../ranking/eval-matrix';
 
-describe("ranking eval matrix (all engines)", () => {
+describe('ranking eval matrix (all engines)', () => {
   const results = runEvalMatrix();
   const report = formatEvalReport(results);
 
-  it("prints a human-readable matrix for manual review", () => {
+  it('prints a human-readable matrix for manual review', () => {
     console.log(`\n${report}\n`);
-    expect(report).toContain("## writing");
-    expect(report).toContain("## coding");
-    expect(report).toContain("## reasoning");
-    expect(report).toContain("## cheap");
-    expect(report).toContain("## balanced");
+    expect(report).toContain('## writing');
+    expect(report).toContain('## coding');
+    expect(report).toContain('## reasoning');
+    expect(report).toContain('## cheap');
+    expect(report).toContain('## balanced');
   });
 
-  it("returns top-3 for every engine scenario", () => {
+  it('returns top-3 for every engine scenario', () => {
     expect(results.length).toBeGreaterThanOrEqual(5);
     for (const row of results) {
       expect(row.recommendations.length).toBeGreaterThan(0);
@@ -750,48 +750,48 @@ describe("ranking eval matrix (all engines)", () => {
     }
   });
 
-  it("prefers high-intelligence models for writing over pure flash", () => {
-    const writing = results.find((r) => r.engineId === "writing" && !r.customText);
+  it('prefers high-intelligence models for writing over pure flash', () => {
+    const writing = results.find((r) => r.engineId === 'writing' && !r.customText);
     expect(writing).toBeDefined();
     const top = writing!.recommendations[0]!;
     expect(top.sessionModel.name).not.toMatch(/GLM|Flash/i);
     expect(top.breakdown.taskFit).toBeGreaterThan(0.5);
   });
 
-  it("ranks a coding-specialist ahead of pure flash for coding", () => {
-    const coding = results.find((r) => r.engineId === "coding");
+  it('ranks a coding-specialist ahead of pure flash for coding', () => {
+    const coding = results.find((r) => r.engineId === 'coding');
     expect(coding).toBeDefined();
     const top = coding!.recommendations[0]!;
     expect(top.sessionModel.name).toMatch(/Composer|GPT-5|Grok 4\.7|Opus/i);
     expect(top.sessionModel.name).not.toMatch(/GLM 5\.3 Flash/i);
   });
 
-  it("does not rank unmatched Unknown Corp LLM above matched models", () => {
+  it('does not rank unmatched Unknown Corp LLM above matched models', () => {
     for (const row of results) {
       const first = row.recommendations[0];
       if (!first) continue;
-      if (first.sessionModel.id === "unknown-corp-llm") {
-        expect(first.badges).not.toContain("matched");
+      if (first.sessionModel.id === 'unknown-corp-llm') {
+        expect(first.badges).not.toContain('matched');
         expect(row.matchedCount).toBe(0);
       }
     }
   });
 
-  it("bumps context for balanced + large-codebase custom text vs plain balanced", () => {
-    const plain = results.find((r) => r.engineId === "balanced" && r.customText === undefined);
+  it('bumps context for balanced + large-codebase custom text vs plain balanced', () => {
+    const plain = results.find((r) => r.engineId === 'balanced' && r.customText === undefined);
     const large = results.find(
-      (r) => r.engineId === "balanced" && r.customText?.includes("monorepo") === true
+      (r) => r.engineId === 'balanced' && r.customText?.includes('monorepo') === true,
     );
     expect(plain).toBeDefined();
     expect(large).toBeDefined();
     const order = { standard: 0, medium: 1, high: 2 } as const;
     expect(order[large!.recommendations[0]!.contextWindow]).toBeGreaterThanOrEqual(
-      order[plain!.recommendations[0]!.contextWindow]
+      order[plain!.recommendations[0]!.contextWindow],
     );
   });
 
-  it("surfaces a mid-tier option in cheap top-3 (not only Opus-class)", () => {
-    const cheap = results.find((r) => r.engineId === "cheap");
+  it('surfaces a mid-tier option in cheap top-3 (not only Opus-class)', () => {
+    const cheap = results.find((r) => r.engineId === 'cheap');
     expect(cheap).toBeDefined();
     const names = cheap!.recommendations.map((r) => r.sessionModel.name);
     const hasMidTier = names.some((n) => /Grok|Composer|Gemini|GLM|GPT-5\.6/i.test(n));
@@ -799,18 +799,18 @@ describe("ranking eval matrix (all engines)", () => {
   });
 });
 
-describe("preset → engine smoke", () => {
-  it("every non-other preset resolves via engineForPreset", () => {
+describe('preset → engine smoke', () => {
+  it('every non-other preset resolves via engineForPreset', () => {
     for (const { id } of TASK_PRESETS) {
-      if (id === "other") continue;
+      if (id === 'other') continue;
       expect(engineForPreset(id)).toMatch(/^(coding|reasoning|writing|cheap)$/);
     }
   });
 
-  it("maps former free-text samples to engines", () => {
-    expect(classifyOther("écrire un script python pour scraper")).toBe("coding");
-    expect(classifyOther("scénario de test gherkin")).toBe("reasoning");
-    expect(classifyOther("rédiger une user story Jira")).toBe("writing");
+  it('maps former free-text samples to engines', () => {
+    expect(classifyOther('écrire un script python pour scraper')).toBe('coding');
+    expect(classifyOther('scénario de test gherkin')).toBe('reasoning');
+    expect(classifyOther('rédiger une user story Jira')).toBe('writing');
   });
 });
 ```
@@ -824,19 +824,19 @@ Expected: FAIL — still iterating old profile ids.
 - [ ] **Step 3: Switch eval-matrix to engines**
 
 ```ts
-import { FUZZY_THRESHOLD, RANKING_WEIGHTS, REASONING_MODEL_PATTERNS } from "../constants";
-import { matchModels } from "../matching/model-matcher";
-import type { AdvisorConfig, RankingEngineId, Recommendation } from "../types";
-import { formatScoreBreakdown } from "../ui/format-recommendation";
-import { EVAL_ALIASES, EVAL_ARENA, EVAL_BENCHMARKS, EVAL_SESSION_MODELS } from "./eval-fixtures";
-import { rankRecommendations } from "./task-ranker";
+import { FUZZY_THRESHOLD, RANKING_WEIGHTS, REASONING_MODEL_PATTERNS } from '../constants';
+import { matchModels } from '../matching/model-matcher';
+import type { AdvisorConfig, RankingEngineId, Recommendation } from '../types';
+import { formatScoreBreakdown } from '../ui/format-recommendation';
+import { EVAL_ALIASES, EVAL_ARENA, EVAL_BENCHMARKS, EVAL_SESSION_MODELS } from './eval-fixtures';
+import { rankRecommendations } from './task-ranker';
 
 export const EVAL_ENGINES: RankingEngineId[] = [
-  "coding",
-  "reasoning",
-  "writing",
-  "cheap",
-  "balanced",
+  'coding',
+  'reasoning',
+  'writing',
+  'cheap',
+  'balanced',
 ];
 
 export interface EvalEngineResult {
